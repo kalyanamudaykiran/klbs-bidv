@@ -144,21 +144,32 @@ footer b { color:var(--ink); }
   <a class="l2" href="#s34">Personas and requirement methods</a>
   <a class="l2" href="#s35">Prioritising with MoSCoW</a>
   <a class="l2" href="#s36">The bakery case, end to end</a>
+  <a class="l1" href="#w2">WEEK 2 &middot; Data quality &amp; preparation</a>
+  <a class="l2" href="#w2-dq">Six quality dimensions &amp; profiling</a>
+  <a class="l2" href="#w2-pq">Power Query: order, types, M</a>
+  <a class="l2" href="#w2-combine">Append, merge, unpivot</a>
+  <a class="l2" href="#w2-star">Star, grain, fact &amp; dimension types</a>
+  <a class="l2" href="#w2-rel">Relationships: cardinality &amp; the five traps</a>
+  <a class="l2" href="#w2-cal">Calendars &amp; time intelligence</a>
+  <a class="l2" href="#w2-connect">Storage modes &amp; refresh</a>
+  <a class="l2" href="#w2-work">Workshop: folding, Group By, parameters, fuzzy</a>
+  <a class="l1" href="#w2cheats">Week 2 cheat sheets</a>
   <a class="l1" href="#exam">Exam focus</a>
   <a class="l1" href="#cheat">Cheat sheets</a>
   <a class="l1" href="#final">CO1 final checklist</a>
-  <a class="l1" href="#practice">Practice paper</a>
+  <a class="l1" href="#practice">Practice paper (W1 + W2)</a>
 </aside>
 
 <div class="content">
 <div class="kick0">CLAUDE-READY REVISION &middot; EXAM-NIGHT REFERENCE</div>
-<h1>CO1 Exam Notes &mdash; From Data to Decisions</h1>
+<h1>CO1 Exam Notes &mdash; From Data to Decisions &amp; Data Quality</h1>
 <p class="sub">Business Intelligence &amp; Data Visualization (26MB5210E) &middot; CO1: Analytics Taxonomy &amp; the Data Lifecycle.
 Every definition and example here comes from the CO1 slides, the Practice tutorials and the syllabus &mdash; no invented material.
-The <span class="sref">S#</span> tags point at the slide number in <a href="co1-theory.html" style="color:var(--amber)">the deck</a>.</p>
+The <span class="sref">S#</span> tags point at the slide number in <a href="co1-theory.html" style="color:var(--amber)">the deck</a> &mdash; <b>S1&ndash;S18 are Week 1</b> (From Data to Decisions), <b>S19&ndash;S71 are Week 2</b> (Data Quality, Preparation and Modelling).</p>
 
 <div class="chips">
-  <a class="chip" href="co1-theory.html"><b>Slides</b> 19-slide deck</a>
+  <a class="chip" href="co1-theory.html"><b>Slides</b> 71-slide deck &middot; S1&ndash;18 Week 1 + S19&ndash;71 Week 2</a>
+  <a class="chip" href="#w2"><b>Week 2</b> data quality &rarr; model &rarr; connect</a>
   <a class="chip" href="co1-dashboard.html"><b>Practice</b> 7 tutorials + bakery sim</a>
   <a class="chip" href="#practice"><b>Mock paper</b> 6 &times; 2-mark + 6 &times; 5-mark</a>
 </div>
@@ -182,10 +193,15 @@ It is worth 3 credits, mapped to PO4, and is assessed up to BTL level 3. Each CO
 <td>Slides S8, S10&ndash;S11, S14&ndash;S18</td></tr>
 </table>
 
+<div class="callout"><div class="ttl">TWO WEEKS, ONE OUTCOME</div>
+<p>The deck runs both weeks: <b>S1&ndash;S18</b> are Week 1 (BI basics &rarr; framing &rarr; the bakery) and <b>S19&ndash;S71</b> are Week 2
+(data quality &rarr; Power Query &rarr; star schema &rarr; relationships &rarr; calendar &rarr; storage modes). Week 2 serves <b>CO1 &middot; BTL-3 Apply</b> &mdash;
+prepare the data behind a framed problem. Read sections 05&ndash;06 for the Week 2 material; the Week 1 sections above are unchanged.</p></div>
+
 <div class="callout"><div class="ttl">HOW TO USE THIS PAGE THE NIGHT BEFORE</div>
-<p><b>15 minutes, three passes.</b> (1) Read only the bold lines of COI-1/2/3 sections and the cheat-sheet tables &mdash; that is the recall layer (BTL-1).
-(2) Redraw the two chains from memory: <b>DIKW</b> (S3) and the <b>framing chain</b> decision &rarr; question &rarr; KPI &rarr; data &rarr; visual (S10).
-(3) Do the mock paper with answers folded; any question you can&rsquo;t start tells you exactly what to reread.</p></div>
+<p><b>15 minutes, three passes.</b> (1) Read only the bold lines of the COI sections and the cheat-sheet tables &mdash; that is the recall layer (BTL-1).
+(2) Redraw the two chains from memory: <b>DIKW</b> (S3) and the <b>framing chain</b> decision &rarr; question &rarr; KPI &rarr; data &rarr; visual (S10); then the <b>Week 2 pipeline</b> profile &rarr; clean &rarr; combine &rarr; model &rarr; relate &rarr; connect, with one control per stage (S68).
+(3) Do the practice papers (Week 1 + Week 2) with answers folded; any question you can&rsquo;t start tells you exactly what to reread.</p></div>
 
 <div class="callout warn"><div class="ttl">EXAM-DAY RULES FOR A THEORY COURSE</div>
 <ul>
@@ -396,8 +412,255 @@ decision = bake by type of day; result = more profit, less waste.</p>
 <ul><li>Even <b>perfect hindsight</b> earns &#8377;8,000 a week &mdash; the ceiling. Any real plan leaves a gap between the decision made and the best decision in hindsight; the goal is to keep shrinking that gap.</li></ul></div>
 </div>
 
+<!-- ═══════════════ WEEK 2 (S19-S71) ═══════════════ -->
+<h2 class="sec" id="w2"><span class="no">05</span> Week 2 &middot; Data quality, preparation &amp; modelling <span class="sref">S19&ndash;S71</span></h2>
+
+<p>Week 1 ended with a framed question &mdash; a decision, the question behind it, the metric and the data it needs.
+<b>Week 2 asks whether that data can be trusted</b> and whether it is shaped so a BI tool answers the question correctly
+(<span class="sref">S19&ndash;S20</span>). Every section follows one pipeline: <b>Profile &rarr; Clean &rarr; Combine &rarr; Model &rarr; Relate &rarr; Connect</b>,
+and each stage has one control a manager can ask for &mdash; control totals, an ordered recipe, a predicted row count, a grain
+statement, validation evidence, a freshness need <span class="sref">S68</span>. The running scenarios are teaching illustrations:
+retail finance, banking loan books, OEE downtime, hospital discharge, telecom sizing.</p>
+
+<h3 id="w2-dq"><span class="tag">S22&ndash;S27 &middot; 2.1</span> Six dimensions of data quality, measured by profiling</h3>
+<p><b>Data quality is fitness for a stated use</b> &mdash; the same table can be fine for a monthly trend and unusable for a
+customer-level campaign. Poor data harms in three ways: <b>wrong decisions</b> (a region looks weak because orders are
+mis-coded), <b>lost trust</b> (managers stop opening the dashboard after one wrong number) and <b>rework</b> (cleaning the same
+export by hand every month) <span class="sref">S21</span>.</p>
+
+<table class="tbl">
+<tr><th>Dimension</th><th>Test question</th><th>Example defect</th></tr>
+<tr><td><b>Accuracy</b></td><td>Does it match reality?</td><td>Invoice total in BI differs from the ledger</td></tr>
+<tr><td><b>Completeness</b></td><td>Is required data present?</td><td>Amount blank on a delivered order</td></tr>
+<tr><td><b>Consistency</b></td><td>Same spelling everywhere?</td><td>Hyderabad, Hyderabad_ and Hyd</td></tr>
+<tr><td><b>Timeliness</b></td><td>Current enough for the decision?</td><td>A 15-minute-old queue wall</td></tr>
+<tr><td><b>Validity</b></td><td>Obeys format, range, list?</td><td>31-02-2026; status &ldquo;Deliverd&rdquo;</td></tr>
+<tr><td><b>Uniqueness</b></td><td>Recorded once?</td><td>Order ID 4 appears twice</td></tr>
+</table>
+
+<p><b>Score a dimension</b> as the share of records that pass its rule: <b>Score = passing &divide; tested &times; 100</b>.
+The eight-row export on <span class="sref">S24</span> plants one defect per column: completeness, uniqueness, validity (date) and
+consistency (city) score <b>7/8 = 87.5%</b>, consistency of city is <b>6/8 = 75.0%</b>. A score alone is not a verdict &mdash;
+pair it with decision impact: for &ldquo;revenue by city&rdquo;, consistency and uniqueness matter most, so the duplicate
+<b>overstates Vijayawada by &#8377;2,100</b> and the three spellings split Hyderabad (understated by &#8377;2,480); the blank amount
+understates Vizag <span class="sref">S25</span>.</p>
+
+<p><b>Profiling in Power Query</b> has three views &mdash; <b>column quality</b> (valid/error/empty %), <b>column distribution</b>
+(distinct and unique counts), <b>column profile</b> (value counts, min/max/average). <b>The trap:</b> profiling samples only the
+first 1,000 rows by default; switch the status bar to &ldquo;column profiling based on entire data set&rdquo; &mdash; defects hide further
+down <span class="sref">S26</span>. In practice: clean once as a <b>dataflow</b>, log feed quality (row, duplicate, blank counts) on an
+admin page, and trust <b>endorsement</b> labels (Promoted, Certified) + the <b>data lineage</b> view <span class="sref">S27</span>.
+<div class="callout"><div class="ttl">MANAGER&rsquo;S LENS</div>
+<p>Ask for the <b>control totals</b> &mdash; row count and sum of the key measure at source, after cleaning, and in the report &mdash;
+plus the last refresh time. If nobody can produce them, the dashboard is unaudited.</p></div></p>
+
+<h3 id="w2-pq"><span class="tag">S28&ndash;S33 &middot; 2.2</span> Power Query: applied steps, order, M code, data types</h3>
+<p>Power Query is the ETL engine inside Power BI / Excel / Fabric dataflows. Every action is an <b>applied step</b> recorded as
+a line of <b>M</b> &mdash; a <code>let &hellip; in</code> recipe that re-runs on every refresh, not a one-off edit
+<span class="sref">S29</span>. Rename steps so the recipe reads like a sentence; keep the source path in a parameter.</p>
+
+<div class="two">
+<div class="box"><h4>THE SILENT TYPE TRAPS <span class="sref">S30</span></h4>
+<ul>
+<li><b>ID as number</b> &mdash; 00123 becomes 123. Keep IDs, PINs, phone numbers as <b>text</b>.</li>
+<li><b>Amount as text</b> &mdash; &#8377; and commas become errors. Clean first, then convert.</li>
+<li><b>Date locale</b> &mdash; 05-10-2026 reads as 10 May. Use <i>Using Locale: English (India or UK)</i>.</li>
+<li><b>Silent error removal</b> &mdash; &ldquo;Remove Errors&rdquo; is a business decision; log how many rows it removed.</li>
+</ul></div>
+<div class="box bad"><h4>THE ORDER TRAP <span class="sref">S31</span></h4>
+<ul>
+<li><b>Remove duplicates &rarr; Trim</b>: &ldquo;Vijayawada&rdquo;, &ldquo;Vijayawada_&rdquo;, &ldquo;Vijayawada&rdquo; &rarr; the space-row is distinct, <b>2 rows remain</b>.</li>
+<li><b>Trim &rarr; remove duplicates</b>: same three rows &rarr; <b>1 row, correct</b>. Identical steps, different order, different data.</li>
+</ul></div>
+</div>
+
+<p><b>Six ordering rules</b> <span class="sref">S32</span>: promote headers first &middot; trim before dedupe &middot; clean text before changing
+type &middot; set the locale when typing dates &middot; filter early but never before a dependency &middot; foldable steps first.
+Banking pattern <span class="sref">S33</span>: <b>folder connector + parameter</b>, <code>stg_</code> queries with load off,
+<code>dim_</code>/<code>fact_</code> clean tables, recipe documented in a dataflow.</p>
+
+<h3 id="w2-combine"><span class="tag">S34&ndash;S39 &middot; 2.3</span> Combining &amp; reshaping: append, merge, unpivot</h3>
+<p><b>Append</b> stacks rows &mdash; <b>rows out = rows&#8321; + rows&#8322;</b>; <b>merge</b> adds columns by a key, and the row count
+depends on the join kind <span class="sref">S35</span>. Six join kinds <span class="sref">S36</span>:
+<b>left outer</b> (default: enrich a fact with a dimension) &middot; <b>inner</b> &middot; <b>right outer</b> &middot;
+<b>full outer</b> (reconcile two systems) &middot; <b>left anti</b> (orphans: rows with no match &mdash; a quality gate) &middot;
+<b>right anti</b>. Predict the count before running it <span class="sref">S37</span>: Orders(5) &times; Customers(3, four match)
+&mdash; left outer <b>5</b>, inner <b>4</b>, right outer <b>5</b>, full <b>6</b>, left anti <b>1</b> (O4), right anti <b>1</b> (C3).
+<b>Duplicate-key trap:</b> if C2 appeared twice in Customers, a left outer returns <b>7</b> and order totals are overstated.
+<b>Unpivot</b> turns column headers into rows &mdash; rows out = rows &times; columns unpivoted (3 regions &times; 3 months = <b>9</b>);
+use <b>Unpivot Other Columns</b> so next year&rsquo;s new month column is picked up automatically <span class="sref">S38</span>.
+OEE pattern <span class="sref">S39</span>: append 3 plant files + Plant column, merge a downtime-reason mapping (left outer),
+left-anti gate flags unmapped reasons, unpivot shift columns into one tall table.</p>
+
+<h3 id="w2-star"><span class="tag">S40&ndash;S46 &middot; 2.4</span> Star schema: grain, measure types, fact &amp; dimension patterns</h3>
+<p>Dimensional modelling (Kimball) separates <b>what happened</b> (facts) from <b>the context</b> (dimensions) &mdash; a central
+fact table ringed by dimension tables <span class="sref">S41</span>. <b>State the grain first, in one sentence</b>
+(&ldquo;one row per invoice line&rdquo;); every dimension and measure must make sense at that grain &mdash; most modelling errors are
+grain errors <span class="sref">S42</span>. Measure types: <b>additive</b> (sum across everything), <b>semi-additive</b>
+(not across time: balances, stock), <b>non-additive</b> (never summed: ratios &mdash; store numerator and denominator).</p>
+
+<table class="tbl">
+<tr><th>Fact type</th><th>One row per&hellip;</th><th>Use for</th></tr>
+<tr><td><b>Transaction</b></td><td>event (each sale, scan, call)</td><td>full detail, event counts</td></tr>
+<tr><td><b>Periodic snapshot</b></td><td>entity per period (account at month end)</td><td>status at regular intervals</td></tr>
+<tr><td><b>Accumulating snapshot</b></td><td>process instance, updated at each milestone</td><td>cycle time, lead time</td></tr>
+</table>
+
+<p>Discharge-as-snapshot <span class="sref">S44</span>: one row per admission with a timestamp per milestone
+(admitted &rarr; bed &rarr; discharge ordered &rarr; billing cleared &rarr; exit) &mdash; intervals stored per admission,
+so <b>percentiles and &ldquo;share within 4 hours&rdquo;</b> are possible; averages hide the long tail.
+Dimension patterns <span class="sref">S45</span>: <b>surrogate key</b> (system integer), <b>degenerate dimension</b>
+(invoice no. stays in the fact), <b>role-playing</b> (one Date table as Order/Ship/Delivery), <b>junk dimension</b>
+(low-cardinality flags in one small table), <b>SCD Type 1 vs 2</b> &mdash; Type 1 overwrites (history lost); Type 2 adds a row
+with From/To/Now so last year&rsquo;s report still shows the old segment.
+Two facts at two grains <span class="sref">S46</span> (the Tvacha Naturals pattern): <b>never join FactOrders to FactMarketing
+directly</b> &mdash; they are compared through <b>conformed dimensions</b> (DimDate, DimChannel) at the grain they share.</p>
+
+<h3 id="w2-rel"><span class="tag">S47&ndash;S52 &middot; 2.5</span> Relationships: cardinality, filter direction, the five traps</h3>
+<p>A slicer on a dimension filters the fact table through the relationship, and measures recalculate on the filtered rows
+<span class="sref">S48</span>. <b>One-to-many is the default</b>; one-to-one is usually better merged; many-to-many is avoided
+&mdash; use a bridge table. Single filter direction is the safe default.</p>
+
+<table class="tbl">
+<tr><th>Trap</th><th>Symptom</th><th>Fix</th></tr>
+<tr><td><b>Fan-out</b></td><td>totals too high</td><td>keep the measure at its own grain; allocate before joining</td></tr>
+<tr><td><b>Ambiguous path</b></td><td>error, or slicer silently ignored</td><td>remove / inactivate one route</td></tr>
+<tr><td><b>Orphan keys</b></td><td>a (Blank) row appears</td><td>add missing dimension members; left-anti check in PQ</td></tr>
+<tr><td><b>Many-to-many</b></td><td>totals repeat on every row</td><td>unique-key dimension or bridge table</td></tr>
+<tr><td><b>Bidirectional loop</b></td><td>unexpected filtering</td><td>single direction; handle special cases in measures</td></tr>
+</table>
+
+<p><b>Fan-out in numbers</b> <span class="sref">S50</span>: &#8377;100 freight copied onto 3 order lines sums to
+<b>&#8377;300</b> (overstated threefold); allocated by value it is &#8377;50 / &#8377;30 / &#8377;20 and reconciles to the source.
+<b>Validate before publishing</b> <span class="sref">S51</span>: row counts = source &middot; control totals match &middot;
+dimension keys unique &middot; no fact key missing &middot; totals by each dimension equal the grand total.
+Quick DAX: <code>Orphan Rows = COUNTROWS(FILTER(FactSales, ISBLANK(RELATED(DimProduct[Name]))))</code>;
+key check = <code>DISTINCTCOUNT &minus; COUNTROWS</code> must be 0.
+RLS pattern <span class="sref">S52</span>: a role filters DimRegion by user &mdash; single-direction relationships keep the
+filter where it belongs; test with Model view, Performance Analyzer, DAX Studio, Tabular Editor.</p>
+
+<h3 id="w2-cal"><span class="tag">S53&ndash;S57 &middot; 2.6</span> Calendars &amp; time intelligence</h3>
+<p>Fact-table dates hold only days that happened &mdash; a quiet week has no row, so previous-year comparisons silently break.
+A date dimension has <b>one row per day, continuous and unique</b>, and must be <b>marked as a date table</b>
+<span class="sref">S54</span>. Indian fiscal year runs <b>April&ndash;March</b>: an FY-start column and an FY-month number
+with <b>April = 1</b> (built in DAX, <span class="sref">S55</span>); keep <b>time of day in a separate time-slot dimension</b>
+(96 fifteen-minute slots), not 1,440 rows per day. Role-playing <span class="sref">S56</span>: one DimDate, three
+relationships from FactOrders (Order active; Ship and Delivery inactive), switched on in measures with
+<code>USERELATIONSHIP</code>; <code>TOTALYTD([Sales], DimDate[Date], "3/31")</code> &mdash; time intelligence works only on a
+continuous, marked date table. One calendar, three facts <span class="sref">S57</span>: FYTD, MTD, YoY, festive week,
+rolling 13 weeks &mdash; <b>one definition of &ldquo;last quarter&rdquo;</b>. <div class="callout warn"><div class="ttl">IF TWO
+REPORTS DISAGREE ON &ldquo;LAST QUARTER&rdquo;</div><p> suspect two calendars. One agreed date definition, owned by Finance,
+reused everywhere; switch off Auto date/time.</p></div></p>
+
+<h3 id="w2-connect"><span class="tag">S58&ndash;S62 &middot; 2.7</span> Storage modes: Import, DirectQuery, Live, Composite</h3>
+<table class="tbl">
+<tr><th>Mode</th><th>How it works</th><th>Limit</th></tr>
+<tr><td><b>Import</b></td><td>copied into the model; fastest visuals</td><td>fresh only as of the last refresh</td></tr>
+<tr><td><b>DirectQuery</b></td><td>queries the source each visual; near real time</td><td>speed depends on the source; some DAX restricted</td></tr>
+<tr><td><b>Live connection</b></td><td>reuses a governed semantic model; one definition, many reports</td><td>no model edits from the report</td></tr>
+<tr><td><b>Composite</b></td><td>Import + DirectQuery in one model; dual-mode dimensions; aggregations</td><td>more design effort</td></tr>
+</table>
+<p>Choose with five questions <span class="sref">S60</span>: how fresh &middot; how big &middot; how fast must visuals respond &middot;
+who owns the logic &middot; is a gateway needed. Sizing drill <span class="sref">S61</span>: 120M-row usage table &mdash;
+executives (weekly) get an <b>Import aggregate</b>; supervisors (hourly) get <b>DirectQuery</b> with dual-mode Region/Plan/Date;
+freshness is bought only where the decision needs it. Banking <span class="sref">S62</span>: regulatory finance = Import +
+nightly + <b>incremental refresh</b> (<code>RangeStart</code>/<code>RangeEnd</code>, only recent partitions) on a ten-year
+ledger; fraud = DirectQuery; 40 branch reports = Live connection; Dev &rarr; Test &rarr; Prod via a source parameter.</p>
+
+<h3 id="w2-work"><span class="tag">S63&ndash;S67 &middot; 2.8</span> Workshop: query folding, Group By, parameters, fuzzy merge</h3>
+<div class="two">
+<div class="box"><h4>FOLDING <span class="sref">S64</span></h4>
+<ul>
+<li><b>Folds (usually):</b> filter rows, select/remove/rename columns, group by, same-source merge, sort.</li>
+<li><b>Breaks it:</b> index columns, custom M functions, cross-source merge, many text-parsing steps.</li>
+<li>Rule: foldable first, non-foldable last. &ldquo;View Native Query&rdquo; greyed out = did not fold.</li>
+</ul></div>
+<div class="box"><h4>GROUP BY &amp; PARAMETERS <span class="sref">S65&ndash;S66</span></h4>
+<ul>
+<li><b>Group By</b> changes the grain deliberately (6 rows &rarr; 3 customer rows: orders, revenue). PQ aggregates
+<b>fix values</b>; DAX aggregates stay flexible &mdash; use Group By to change the grain, not to avoid a measure.</li>
+<li><b>Parameters:</b> source location (test &rarr; prod by one value), development filters, and the reserved
+<code>RangeStart</code>/<code>RangeEnd</code> for incremental refresh &mdash; <code>&gt;=</code> one side, <code>&lt;</code> the other.</li>
+</ul></div>
+</div>
+<p><b>Fuzzy merge</b> <span class="sref">S67</span> matches similar-not-identical text above a threshold (default 0.8):
+0.9 for precision, 0.6 to catch more &mdash; but review the lowest scores, and in production <b>prefer a mapping table</b>
+(Hyd = Hyderabad): fuzzy is discovery, a reviewed mapping is auditable.</p>
+
+<div class="callout ok"><div class="ttl">FIVE QUESTIONS BEFORE YOU TRUST A DASHBOARD <span class="sref">S69</span></div>
+<ul>
+<li>What is <b>one row</b> of this table? (the grain, in one sentence)</li>
+<li>Where are the <b>control totals</b>? (source, cleaned, report agree)</li>
+<li>When was it <b>last refreshed</b>, and does that match the decision cadence?</li>
+<li>Whose <b>calendar</b> does it use? (one definition of last quarter)</li>
+<li>Does it need to be <b>real time</b>? (what decision changes if it is a day old?)</li>
+</ul></div>
+
+<!-- ═══════════════ WEEK 2 CHEAT SHEETS ═══════════════ -->
+<h2 class="sec" id="w2cheats"><span class="no">06</span> Week 2 cheat sheets &mdash; one table each</h2>
+
+<h3>Six quality dimensions, one line each <span class="sref">S23</span></h3>
+<table class="tbl">
+<tr><th>Dimension</th><th>One line</th></tr>
+<tr><td><b>Accuracy</b></td><td>matches reality &mdash; reconcile to an independent source</td></tr>
+<tr><td><b>Completeness</b></td><td>required values present &mdash; share of non-blanks</td></tr>
+<tr><td><b>Consistency</b></td><td>same fact, same spelling &mdash; count distinct variants</td></tr>
+<tr><td><b>Timeliness</b></td><td>current enough &mdash; age of latest record vs decision cadence</td></tr>
+<tr><td><b>Validity</b></td><td>obey format, range, allowed list &mdash; rule check</td></tr>
+<tr><td><b>Uniqueness</b></td><td>recorded once &mdash; distinct count of key = row count</td></tr>
+</table>
+
+<h3>Score the export (eight-row worked example) <span class="sref">S24</span></h3>
+<p>Completeness (Amount) 7/8 = 87.5% &middot; Uniqueness (Order ID) 7/8 = 87.5% &middot; Validity (date &amp; status) 7/8 = 87.5% &middot;
+Consistency (City) 6/8 = 75.0%. Impact on &ldquo;revenue by city&rdquo;: Vijayawada +&#8377;2,100 (duplicate), Hyderabad &minus;&#8377;2,480
+(three spellings), Vizag unknown (blank amount).</p>
+
+<h3>Six join kinds &mdash; which rows survive <span class="sref">S36</span></h3>
+<table class="tbl">
+<tr><th>Join</th><th>Keeps</th></tr>
+<tr><td><b>Left outer</b></td><td>all rows of table 1 + matches (the default for enrichment)</td></tr>
+<tr><td><b>Inner</b></td><td>only rows that match in both</td></tr>
+<tr><td><b>Right outer</b></td><td>all rows of table 2 + matches</td></tr>
+<tr><td><b>Full outer</b></td><td>everything from both &mdash; reconcile two systems</td></tr>
+<tr><td><b>Left anti</b></td><td>table-1 rows with no match &mdash; orphans (quality gate)</td></tr>
+<tr><td><b>Right anti</b></td><td>table-2 rows with no match</td></tr>
+</table>
+
+<h3>Row-count drills to recite <span class="sref">S37&ndash;S38</span></h3>
+<p>Orders(5) &times; Customers(3, C3 unmatched): left outer 5 &middot; inner 4 &middot; right outer 5 &middot; full outer 6 &middot;
+left anti 1 &middot; right anti 1. Duplicate C2 in Customers &rarr; left outer 7 (totals overstated).
+Unpivot: rows out = rows &times; unpivoted columns (4 regions &times; 12 months = 48).</p>
+
+<h3>Grain &amp; measure types <span class="sref">S42</span></h3>
+<p>Grain = what one row represents, stated in one sentence. <b>Additive</b> sums across everything &middot;
+<b>semi-additive</b> not across time (balances, stock) &middot; <b>non-additive</b> never (ratios &mdash; store numerator
+and denominator). Fact types: transaction &middot; periodic snapshot &middot; accumulating snapshot (milestones &rarr; cycle time).</p>
+
+<h3>Five relationship traps <span class="sref">S49&ndash;S50</span></h3>
+<p>Fan-out (totals too high &mdash; &#8377;100 on 3 lines = &#8377;300; allocate by value) &middot; ambiguous path (error or
+ignored slicer) &middot; orphan keys ((Blank) row) &middot; many-to-many (totals repeat) &middot; bidirectional loop
+(unexpected filtering). Control totals after every join: model total vs source total. Orphans =
+<code>COUNTROWS(FILTER(FactSales, ISBLANK(RELATED(DimProduct[Name]))))</code>; key check =
+<code>DISTINCTCOUNT(DimProduct[ProductKey]) &minus; COUNTROWS(DimProduct)</code> = 0.</p>
+
+<h3>Calendar rules <span class="sref">S54&ndash;S56</span></h3>
+<p>Continuous, unique, marked as date table, Auto date/time off. Fiscal April&ndash;March: FY-month number with April = 1;
+movable festivals kept as a table. Role-playing: one active relationship, inactive ones via <code>USERELATIONSHIP</code>;
+<code>TOTALYTD(&hellip;, "3/31")</code>. Time of day = separate slot dimension (96 &times; 15 min).</p>
+
+<h3>Storage modes &mdash; one line each <span class="sref">S59&ndash;S61</span></h3>
+<p><b>Import</b>: copied in, fastest, fresh = last refresh. <b>DirectQuery</b>: queries the source each visual, near real
+time. <b>Live</b>: reuses a governed model, no edits. <b>Composite</b>: Import aggregate + DirectQuery detail, dual-mode
+dimensions. Rule: freshness is bought only where the decision needs it. Incremental refresh = <code>RangeStart</code>/<code>RangeEnd</code>,
+<code>&gt;=</code> one side, <code>&lt;</code> the other.</p>
+
+<h3>Workshop: folding &amp; fuzzy <span class="sref">S64&ndash;S67</span></h3>
+<p>Foldable steps first (filter, select, rename, group, same-source merge, sort); non-foldable last (index columns, custom
+M, cross-source merge). Group By changes the grain deliberately &mdash; PQ aggregates fix values, DAX aggregates stay
+flexible. Fuzzy: threshold 0.8 default (0.9 precision, 0.6 recall), review lowest scores, production = mapping table.</p>
+
 <!-- ═══════════════ EXAM FOCUS ═══════════════ -->
-<h2 class="sec" id="exam"><span class="no">05</span> Exam focus &mdash; what each level asks you to do</h2>
+<h2 class="sec" id="exam"><span class="no">07</span> Exam focus &mdash; what each level asks you to do</h2>
 <table class="tbl">
 <tr><th>Level</th><th>If the question says&hellip;</th><th>Do this</th><th>Tool</th></tr>
 <tr><td><b>BTL-1 Define/Recall</b></td><td>“Define BI”, “list the stages”, “what is a data lake?”</td>
@@ -415,7 +678,7 @@ decision = bake by type of day; result = more profit, less waste.</p>
 </ul></div>
 
 <!-- ═══════════════ CHEAT SHEETS ═══════════════ -->
-<h2 class="sec" id="cheat"><span class="no">06</span> Cheat sheets &mdash; one table each</h2>
+<h2 class="sec" id="cheat"><span class="no">08</span> Cheat sheets &mdash; one table each (Week 1)</h2>
 
 <h3>DIKW, in one line each</h3>
 <p><b>Data</b> = raw fact (a till record) &middot; <b>Information</b> = data with context (sales up 22%) &middot; <b>Insight</b> = the reason (match days) &middot; <b>Action</b> = the decision (stock more snacks).</p>
@@ -444,7 +707,7 @@ decision = bake by type of day; result = more profit, less waste.</p>
 <h3>Bakery case, the numbers to recite</h3>
 <p>&#8377;60 cost, &#8377;100 price, 30 baked by gut. Weekdays 23 &middot; weekend 43 (about 2&times;). Gut = &#8377;4,900/week; data-informed (23/43) = <b>&#8377;6,840</b>; perfect hindsight = &#8377;8,000 ceiling. Past data guides but never promises; a gap always remains.</p>
 <!-- ═══════════════ FINAL CHECKLIST ═══════════════ -->
-<h2 class="sec" id="final"><span class="no">07</span> CO1 final checklist</h2>
+<h2 class="sec" id="final"><span class="no">09</span> CO1 final checklist</h2>
 <div class="callout ok"><div class="ttl">BEFORE YOU HAND IN THE PAPER</div>
 <ul>
 <li>I can run the DIKW chain on a new example in under a minute.</li>
@@ -462,8 +725,19 @@ decision = bake by type of day; result = more profit, less waste.</p>
 <p>Work through the Practice tutorials in order (tabs 1&ndash;7, each ending in a short write-up prompt), run the bakery sim,
 then submit your report from the <b>Submission</b> tab &mdash; the PDF/Word download is the artefact that travels; answers typed in the page stay in your own browser.</p></div>
 
+<div class="callout"><div class="ttl">WEEK 2 READINESS (S19&ndash;S71)</div>
+<ul>
+<li>I can score an export on the six dimensions and say which defects matter for a stated decision.</li>
+<li>I can order Power Query steps by the six rules and read the M behind a recipe.</li>
+<li>I can predict row counts for append / the six joins / unpivot &mdash; and spot the duplicate-key trap.</li>
+<li>I can state the grain of a fact table, classify its measures (additive / semi / non) and its type.</li>
+<li>I can name the five relationship traps, their symptoms and fixes, and recite the fan-out &#8377;100 &rarr; &#8377;300 example.</li>
+<li>I can build the fiscal calendar in DAX, switch time intelligence on via USERELATIONSHIP, and pick a storage mode from the five questions.</li>
+<li>I can say whether a refresh is slow because of folding, grain or capacity &mdash; and answer the five &ldquo;before you trust a dashboard&rdquo; questions.</li>
+</ul></div>
+
 <!-- ═══════════════ PRACTICE PAPER ═══════════════ -->
-<h2 class="sec" id="practice"><span class="no">MOCK</span> Practice paper &mdash; six 2-mark, six 5-mark</h2>
+<h2 class="sec" id="practice"><span class="no">10</span> Practice papers &mdash; Week 1 (S1&ndash;S18) and Week 2 (S19&ndash;S71)</h2>
 <p>Attempt each question without looking; fold the answer open only after you have written yours.
 2-mark = one sentence or one line plus an example. 5-mark = a named structure applied step by step to the case.</p>
 
@@ -519,9 +793,70 @@ then submit your report from the <b>Submission</b> tab &mdash; the PDF/Word down
 <div class="ans"><div class="lbl">MODEL ANSWER</div>
 <p>(i) Weekday average (Mon&ndash;Fri): (18+22+20+25+30)&divide;5 = <b>23</b>. Weekend average (Sat&ndash;Sun): (45+40)&divide;2 = <b>43</b> &mdash; about 2&times; weekday demand (the Practice sim computes 42.5). Plan: <b>bake 23 on weekdays, 43 on weekend days.</b> (ii) Gut (30&times;7 = 210 baked) earns <b>&#8377;4,900</b> &mdash; 35 cakes wasted, 25 sales missed on the weekend. Data-informed (201 baked) earns <b>&#8377;6,840</b> &mdash; +&#8377;1,940, with only 12 wasted and 11 missed. (iii) Risk: past data guides but cannot promise the future &mdash; a different weekend (festival, weather, competitor) shifts the pattern. Limit: even perfect hindsight bakes exactly demand (200 cakes) and earns the <b>&#8377;8,000</b> ceiling &mdash; some gap between today&rsquo;s decision and hindsight&rsquo;s best always remains (S15&ndash;S18).</p></div></details>
 
+<!-- ═══════════════ WEEK 2 PRACTICE PAPER ═══════════════ -->
+<div style="margin-top:34px; padding-top:18px; border-top:1px solid var(--line);">
+<div class="kick0" style="margin-bottom:8px;">WEEK 2 PRACTICE PAPER &mdash; S19&ndash;S71 <span style="color:var(--dim);">(the deck&rsquo;s &ldquo;Check your understanding&rdquo; <span class="sref">S70</span> + the theory document&rsquo;s question set)</span></div>
+
+<details class="qc"><summary><b>W2-Q1.</b> 4,650 of 5,000 Amount values are present. State the completeness score &mdash; and what else you must know before calling it &ldquo;good enough&rdquo;.</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>4,650 &divide; 5,000 = <b>93%</b>. Before judging: does Amount <b>drive the decision</b>, and where do the missing 7%
+sit &mdash; a blank concentrated in one region distorts a city comparison, a blank spread across regions does not
+(score alone is not a verdict, S24).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q2.</b> Name the data-quality dimension violated by each: (a) the date 31-02-2026; (b) the same customer typed three ways; (c) a dashboard showing yesterday&rsquo;s queue; (d) a repeated order row.</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>(a) <b>Validity</b> (format rule) &middot; (b) <b>Consistency</b> &middot; (c) <b>Timeliness</b> (against the decision
+cadence) &middot; (d) <b>Uniqueness</b> (S23).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q3.</b> Orders has 8 rows; Customers has 4 unique keys; 7 of the 8 orders match a customer. Rows from a left outer, an inner and a left-anti merge?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>Left outer: <b>8</b> (every order; the unmatched one gets nulls). Inner: <b>7</b>. Left anti: <b>1</b> (the orphan
+order &mdash; run it as a standing quality gate, S36&ndash;S37).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q4.</b> Why should Trim run before Remove Duplicates?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>Spaces make duplicates look distinct: &ldquo;Vijayawada&rdquo; and &ldquo;Vijayawada_&rdquo; dedupe to two rows, and trimming
+afterwards turns the duplicate back into the same value (Order A vs Order B, S31).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q5.</b> A wide table has 4 regions and 12 monthly columns. After unpivoting the months, how many rows?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>4 &times; 12 = <b>48 rows</b> (rows out = rows &times; unpivoted columns, S38). Use <b>Unpivot Other Columns</b> so a
+13th month next year is picked up automatically.</p></div></details>
+
+<details class="qc"><summary><b>W2-Q6.</b> State the grain of a periodic-snapshot fact for bank accounts, and say why balance is semi-additive.</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>Grain: <b>one row per account per period</b> (e.g. per account per month-end). Balance can be summed <b>across
+accounts</b> but not across time &mdash; adding Monday&rsquo;s and Tuesday&rsquo;s balance is meaningless; take the last value or an
+average across time (S42&ndash;S43).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q7.</b> A measure stored at order level is joined to order lines and the total triples. Name the problem and give two fixes.</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p><b>Fan-out</b> (grain mismatch, S49&ndash;S50): the freight value is copied to every line (&#8377;100 &rarr; &#8377;300).
+Fixes: (i) keep the measure in its own order-grain fact and relate both facts to shared dimensions;
+(ii) <b>allocate</b> the amount across lines by value (&#8377;50 / &#8377;30 / &#8377;20) so the lines sum back to the original.</p></div></details>
+
+<details class="qc"><summary><b>W2-Q8.</b> Why is a bidirectional relationship risky for row-level security?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>A filter flowing both directions can let a user&rsquo;s slicer or RLS filter propagate to tables it should not reach &mdash;
+data leaks across roles and ambiguous paths appear. Keep <b>single direction</b>; handle the rare back-filter in a DAX
+measure (CROSSFILTER / USERELATIONSHIP) instead (S47, S52).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q9.</b> What is the purpose of marking a table as a date table &mdash; and why switch Auto date/time off?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p>Marking enables correct <b>time intelligence</b> (YTD, previous year, same period last year) on a continuous calendar.
+Turning off Auto date/time avoids Power BI creating a hidden per-column date table &mdash; smaller model, one consistent
+calendar, no drifting drill-downs (S54).</p></div></details>
+
+<details class="qc"><summary><b>W2-Q10.</b> A supervisor needs hourly numbers on a 200-million-row table; directors review weekly summaries. Which storage modes would you combine, and why?</summary>
+<div class="ans"><div class="lbl">MODEL ANSWER</div>
+<p><b>Composite model</b> (S43&ndash;S61): <b>Import</b> the aggregated weekly table for directors (fast, fresh enough),
+<b>DirectQuery</b> the large hourly table for supervisors, shared dimensions in <b>dual mode</b> so slicers stay fast
+across both. Freshness is bought only where the decision needs it &mdash; state the trade-off in the model document.</p></div></details>
+</div>
+
 <footer>
-CO1 of Business Intelligence &amp; Data Visualization (26MB5210E), KL Business School &middot; notes compiled from the CO1 slides (19-slide deck), the Practice tutorials and the course syllabus.
-Every example on this page is the course&rsquo;s own &mdash; S3 DIKW, S5 analytics story, S8&ndash;S11 dashboards/framing/KPI, S12&ndash;S14 stakeholders/MoSCoW, S15&ndash;S18 the bakery.<br>
+CO1 of Business Intelligence &amp; Data Visualization (26MB5210E), KL Business School &middot; notes compiled from the CO1 deck (71 slides: Week 1 &ldquo;From Data to Decisions&rdquo; S1&ndash;S18 + Week 2 &ldquo;Data Quality, Preparation and Modelling&rdquo; S19&ndash;S71), the Practice tutorials and the course syllabus.
+Every example on this page is the course&rsquo;s own &mdash; S3 DIKW, S5 analytics story, S15&ndash;S18 the bakery, S24 the eight-row export, S41&ndash;S52 the star and its traps, S54&ndash;S57 the calendar.<br>
 <b>Faculty Instructors:</b> Hema Divya Kantamaneni &middot; Venkateswara Kumar K S &middot; Uday Kalyanam &nbsp;&middot;&nbsp; <b>Course Coordinator:</b> Hema Divya Kantamaneni &middot; Dept of MBA (KLVZA)
 </footer>
 
