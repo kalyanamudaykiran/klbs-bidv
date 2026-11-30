@@ -49,6 +49,28 @@ textarea{width:100%;min-height:110px;padding:8px 10px;border:1px solid var(--nav
 .wc{font-size:12px;color:var(--mut);margin:4px 0 0}
 .warn{background:var(--tint);border-left:4px solid var(--bad);padding:8px 10px;border-radius:4px;margin:8px 0}
 .okb{background:var(--tint);border-left:4px solid var(--good);padding:8px 10px;border-radius:4px;margin:8px 0}
+td.keep{background:rgba(212,174,72,.28);font-weight:700}
+td.keepn{background:rgba(212,174,72,.16);font-weight:600;font-style:italic}
+td.drop{color:var(--mut);text-decoration:line-through}
+td.ok{color:var(--good);font-weight:700}
+td.no{color:var(--bad)}
+#jt1 select,#jt2 select{font:inherit;font-size:12px;max-width:118px;padding:1px 3px}
+#dqpred{border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;background:var(--bg)}
+#dqpred .prow{display:grid;grid-template-columns:200px 200px 1fr;gap:8px;align-items:center;margin:5px 0}
+#dqpred select{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)}
+#dqpred .fb{font-size:12px;min-height:16px}
+.opts button.cur{border:2px solid var(--gold);font-weight:700}
+.simcap{font-size:13px;color:var(--mut);margin:10px 0 4px}
+.jsum{background:var(--tint);border:1px solid var(--gold);border-radius:8px;padding:10px;margin:10px 0}
+.jsum b{font-size:17px;color:var(--navy)}
+#dt .dqcell{cursor:pointer;transition:background .15s}
+#dt .dqcell.flag{outline:2px solid var(--gold);outline-offset:-2px;font-weight:700}
+#dt .dqcell.hit{background:rgba(212,174,72,.35);outline:2px solid var(--good);outline-offset:-2px;font-weight:700}
+#dt .dqcell.miss{outline:2px dashed var(--bad);outline-offset:-2px}
+#dt .dqcell.wrong{background:var(--tint);text-decoration:line-through;color:var(--mut)}
+.scc{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.scc div{background:var(--tint);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12px}
+.scc b{display:block;font-size:17px;color:var(--navy)}
 .pb{border:2px solid var(--navy);background:var(--navy);color:var(--bg);padding:9px 16px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
 .pb:disabled{opacity:.4;cursor:not-allowed}
 .rep h3{font:700 15px Georgia,serif;color:var(--navy);margin:16px 0 4px;border-top:1px solid var(--line);padding-top:10px}
@@ -73,8 +95,8 @@ header{padding:0}main{padding:0}
 </style></head><body>
 <div class="top"><div class="brand">BIDV &middot; 26MB5210E</div><div class="crumb"><a href="index.html">Course</a> &nbsp;/&nbsp; CO1 Practice</div><div class="grow"></div><a class="btn ghost" href="co1-notes.html">Notes</a>
   <a class="btn" href="co1-theory.html">Slides</a><a class="btn" href="co1-labs.html">Labs</a><a class="btn ghost" href="index.html">All modules</a></div>
-<header><h1>Module 1: From Data to Decisions</h1>
-<p class="sub">Business Intelligence &amp; Data Visualisation (26MB5210E) · theory and simulation tutorials</p>
+<header><h1>Module 1: From Data to Decisions &middot; Data Quality &amp; Modelling</h1>
+<p class="sub">Business Intelligence &amp; Data Visualisation (26MB5210E) &middot; Week 1: BI basics, framing &amp; the bakery &middot; Week 2: joins &amp; data quality &middot; interactive tutorials</p>
 <div class="id"><label>Student name<input id="sn" type="text" autocomplete="name" placeholder="Your full name"></label><label>Student ID number<input id="si" type="text" placeholder="e.g. 2400012345"></label></div>
 <div class="bar"><span id="score"></span></div></header>
 <nav id="nav"></nav><main id="panel"></main>
@@ -107,11 +129,16 @@ o:null,
 qs:[["The CFO controls budget but rarely uses the tool. Best engagement style?",["Manage closely","Keep satisfied","Keep informed and consult","Ignore"],1,"High power, low interest."],["A manager says “add a map”. Best first response?",["Add it","Ask what decision the map will support","Refuse","Ask IT"],1,"Requests hide needs; start from the decision."],["Which question best uncovers the decision behind a request?",["Which colours do you prefer?","What would you do differently with this information?","How many charts?","Which tool?"],1,"It links information to action."],["MoSCoW: “Margin must reconcile to the ledger within 0.1% or the CFO will not trust it.”",["Must","Should","Could","Won’t"],0,"The solution fails without trust."],["MoSCoW: “Alert when a store falls 20% below forecast; nice to have this release.”",["Must","Should","Could","Won’t"],2,"Valuable but optional."]]},
 {n:"7 · Data to decision",sim:1,ti:"The bakery: how many cakes to bake?",sp:["Step 1 (data): What does last week's data show about daily sales?","Step 2 (information): What pattern did you find, and why does it matter to the owner?","Step 3 (decision): What quantities did you choose, why, and what was the result?"],pr:"In your own words: what pattern did the data show, what quantities did you decide to bake, and how much better was it than the gut feeling? Name one risk of relying only on past data.",how:"A small bakery must decide every day how many cakes to bake. Follow the three steps and see what changes when the decision uses data.",
 th:`<p>Data is useful only when it helps someone <b>make a better decision</b>. The path is the same one you met in tab 1:</p><ul><li><b>Data</b>: what happened last week (cakes sold each day)</li><li><b>Information</b>: the pattern (weekends sell about double)</li><li><b>Decision</b>: how many to bake on each kind of day</li><li><b>Result</b>: more profit, less waste</li></ul><p><b>The case:</b> Sri Sai Bakery makes a cake for ₹60 and sells it for ₹100. A cake not sold by evening is thrown away. Bake too few and you lose sales. Bake too many and you waste money.</p><p><b>Before data:</b> the owner bakes 30 cakes every day, by gut feeling.</p><p class=\"app\"><b>In practice:</b> the same idea runs sweet shops, hotel kitchens, canteens and Swiggy Instamart dark stores: look at past sales, find the pattern, decide the quantity.</p>`},
-{n:"8 · Submission",sub:1,ti:"Submission",pr:"",th:""}
+{n:"8 · Join kinds",joins:1,ti:"Six join kinds: which rows survive?",pr:"Pick one join kind you explored. In 2 to 3 sentences: which rows survive, what that join is for in Power BI, and which kind is the quality gate that finds students with no marks.",how:"The same two tables on every join kind: students 1&ndash;6 have marks, students 7&ndash;10 do not, and four mark entries (11&ndash;14) belong to students who are not in the students table. Pick a join kind, then predict for every row whether it is kept, kept + NULL, or dropped, and how many rows the result has. Check your predictions.",
+th:`<table><tr><th>Join kind</th><th>Which rows survive</th></tr><tr><td>Left outer</td><td>All rows of the first table, plus matches &mdash; the usual default for enriching a fact with a dimension</td></tr><tr><td>Inner</td><td>Only rows that match in both</td></tr><tr><td>Right outer</td><td>All rows of the second table, plus matches</td></tr><tr><td>Full outer</td><td>Everything from both &mdash; reconcile two systems</td></tr><tr><td>Left anti</td><td>First-table rows with no match: orphans</td></tr><tr><td>Right anti</td><td>Second-table rows with no match</td></tr></table><p>The <b>anti joins are quality gates</b>: a left anti finds orders whose customer is missing; a right anti finds customers who never ordered. In Power Query these are the Left Anti / Right Anti merge kinds; in SQL: <code>JOIN &hellip; WHERE key IS NULL</code> or <code>NOT EXISTS</code>.</p>`},
+{n:"9 · Data quality",dq:1,ti:"Profile the export: flag every defect",pr:"In 2 to 4 sentences: what was the score of the export, which defect would you fix first for a revenue-by-city report, and why?",how:"The 8-row order export hides 7 defective cells. Click the cells that fail a rule, predict the four dimension scores and the defect to fix first, then check it all.",
+th:`<table><tr><th>Dimension</th><th>Test question</th><th>Example defect</th></tr><tr><td>Accuracy</td><td>Does it match reality?</td><td>Invoice total in BI differs from the ledger</td></tr><tr><td>Completeness</td><td>Is required data present?</td><td>Amount blank on a delivered order</td></tr><tr><td>Consistency</td><td>Written the same way everywhere?</td><td>Hyderabad, Hyderabad_ and Hyd</td></tr><tr><td>Timeliness</td><td>Current enough to decide?</td><td>A 15-minute-old queue wall</td></tr><tr><td>Validity</td><td>Obeys format, range, list?</td><td>31-02-2026 or status &ldquo;Deliverd&rdquo;</td></tr><tr><td>Uniqueness</td><td>Recorded only once?</td><td>Order ID 4 appears twice</td></tr></table><p><b>Score = passing &divide; tested &times; 100.</b> A score is not a verdict &mdash; rank defects by their impact on the decision. For revenue by city, consistency and uniqueness matter most.</p>`},
+{n:"10 · Submission",sub:1,ti:"Submission",pr:"",th:""}
 ];
-let S={},Q={},D={wd:30,we:30},cur=0;
-const NT=7;
+let S={},Q={},D={wd:30,we:30,j:"left outer",jg:{},jc:{},dq:null,dqP:{}},cur=0;
+const NT=9;
 try{const z=JSON.parse(localStorage.getItem("bidv.co1")||"{}");S=z.S||{};Q=z.Q||{};D=z.D||D;if(z.n)$("#sn").value=z.n;if(z.i)$("#si").value=z.i}catch(e){}
+D.j=D.j||"left outer";D.dq=D.dq||{};D.jg=D.jg||{};D.jc=D.jc||{};D.dqP=D.dqP||{};
 function save(){try{localStorage.setItem("bidv.co1",JSON.stringify({S:S,Q:Q,D:D,n:$("#sn").value,i:$("#si").value}))}catch(e){}}
 const ansOf=(T,q)=>T.o?q[1]:q[2];
 function tabScore(t){const T=tabs[t];if(!T.qs)return null;let c=0,n=0;T.qs.forEach((q,i)=>{if(S[t]&&i in S[t]){n++;if(S[t][i]===ansOf(T,q))c++}});return{c:c,n:n,tot:T.qs.length}}
@@ -122,7 +149,7 @@ function show(t){cur=t;const T=tabs[t];
 document.querySelectorAll("#nav button").forEach((b,i)=>b.classList.toggle("on",i===t));
 if(T.sub){report();score();return}
 $("#panel").innerHTML='<div class="grid"><section class="card"><h2>Theory</h2>'+T.th+'</section><section class="card"><h2>Tutorial: '+T.ti+'</h2><p class="mut">'+T.how+'</p>'+(T.pr?'<p class="pr-p"><b>Write it up:</b> '+T.pr+'</p>':'')+'<div id="tut"></div></section></div>';
-T.sim?sim():quiz(t);writeUp(t);score()}
+if(T.joins){joins()}else if(T.dq){dq()}else{T.sim?sim():quiz(t)}writeUp(t);score()}
 function writeUp(t){const T=tabs[t];if(!T.pr)return;const w=document.createElement("div");
 w.innerHTML='<p class="nl"><b>Write it up &middot; '+esc(T.ti)+'</b></p><textarea class="qn" placeholder="Write 2 to 4 sentences in your own words"></textarea>';
 const ta=w.querySelector("textarea");ta.value=Q["w-"+t]||"";ta.oninput=()=>{Q["w-"+t]=ta.value;save()};$("#tut").appendChild(w)}
@@ -159,6 +186,145 @@ $("#tb").innerHTML='<table><tr><th>Day</th><th>Baked</th><th>Wanted</th><th>Wast
 $("#vb").innerHTML='<b>What this shows:</b> you wasted '+waste+' cakes and missed '+lost+' sales this week. '+(tot>gut?"Using the weekday and weekend pattern beats the gut feeling.":tot===gut?"This is the same as the gut feeling. Try different numbers for weekdays and weekends.":"This does worse than the gut feeling. Use the pattern in Step 2 to do better.")+' Even perfect baking would earn ₹'+f(best,0)+', so some gap always remains. Past data guides the decision but cannot promise the future.'}
 
 function weekly(wd,we){return SOLD.reduce((a,d,i)=>a+day(i<5?wd:we,d).p,0)}
+
+/* --- Tab 8: join-kind simulator (students × marks, from the Week-2 deck) --- */
+const JV=(v,n)=>Array(n).fill(v);
+const JOIN_KINDS=[
+["left outer","LEFT JOIN","6 matched + 4 students with NULL marks","10 rows",JV("keep",6).concat(JV("keepn",4)),JV("keep",6).concat(JV("drop",4))],
+["inner","INNER JOIN","6 matched pairs","6 rows",JV("keep",6).concat(JV("drop",4)),JV("keep",6).concat(JV("drop",4))],
+["right outer","RIGHT JOIN","6 matched + 4 marks with NULL student","10 rows",JV("keep",6).concat(JV("drop",4)),JV("keep",6).concat(JV("keepn",4))],
+["full outer","FULL OUTER JOIN","6 matched + 4 students + 4 marks","14 rows",JV("keep",6).concat(JV("keepn",4)),JV("keep",6).concat(JV("keepn",4))],
+["left anti","LEFT ANTI (quality gate)","Students with no marks: 7 Gita, 8 Hari, 9 Indu, 10 Jai","4 rows",JV("drop",6).concat(JV("keep",4)),JV("drop",10)],
+["right anti","RIGHT ANTI (quality gate)","Marks with no student: 11, 12, 13, 14","4 rows",JV("drop",10),JV("drop",6).concat(JV("keep",4))]
+];
+const STUD=[[1,"Asha"],[2,"Bala"],[3,"Chitra"],[4,"Dev"],[5,"Esha"],[6,"Farid"],[7,"Gita"],[8,"Hari"],[9,"Indu"],[10,"Jai"]];
+const MARKS=[[1,78],[2,85],[3,62],[4,91],[5,70],[6,88],[11,55],[12,67],[13,74],[14,80]];
+const JOPT=["keep","keepn","drop"];
+const jlab=c=>c==="keep"?"kept":c==="keepn"?"kept + NULL":"dropped";
+const pkey=(kind,side,i)=>kind+"|"+side+"|"+i;
+function joins(){
+const box=$("#tut");
+box.innerHTML='<div class="opts" id="jk"></div><p class="simcap">Same two tables on every join kind: students 1&ndash;6 have marks, students 7&ndash;10 do not, and four mark entries (11&ndash;14) belong to students who are not in the students table. Pick a join kind, then predict the result for <b>every row</b> (kept / kept + NULL / dropped) and the total row count, and check your predictions.</p><div class="grid" style="align-items:start"><div class="card" style="border:0;padding:0"><table id="jt1"></table></div><div class="card" style="border:0;padding:0"><table id="jt2"></table></div></div>'
+ +'<p style="margin:10px 0">Predicted result rows: <select id="jcnt" style="font:inherit;font-size:13px;padding:3px 8px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink)"><option value="">predict&hellip;</option><option>4</option><option>6</option><option>10</option><option>14</option></select></p>'
+ +'<div style="margin:12px 0"><button class="pb" id="jchk">Check my predictions</button> <button class="pb" id="jrst">Reset this join kind</button></div><div id="jsum"></div>';
+const jk=box.querySelector("#jk");
+JOIN_KINDS.forEach(k=>{const b=document.createElement("button");b.textContent=k[0];if(D.j===k[0])b.classList.add("cur");
+b.onclick=()=>{D.j=k[0];save();joins()};jk.appendChild(b)});
+const cnt=box.querySelector("#jcnt");
+cnt.value=(D.jc&&D.jc[D.j])||"";
+cnt.onchange=()=>{D.jc=D.jc||{};D.jc[D.j]=cnt.value;save()};
+box.querySelector("#jchk").onclick=()=>{D.jchk=D.jchk||{};D.jchk[D.j]=true;save();drawJoin()};
+box.querySelector("#jrst").onclick=()=>{Object.keys(D.jg).forEach(x=>{if(x.indexOf(D.j+"|")===0)delete D.jg[x]});delete D.jc[D.j];delete D.jchk[D.j];save();joins()};
+drawJoin()
+}
+function drawJoin(){
+const k=JOIN_KINDS.find(x=>x[0]===D.j)||JOIN_KINDS[0];
+const kind=k[0],locked=!!(D.jchk||{})[kind];
+D.jg=D.jg||{};
+const cell=(side,i,ans)=>{
+ const key=pkey(kind,side,i),val=D.jg[key]||"";
+ if(locked){
+  if(val==="")return "<td class='no'>&#8212; no prediction &mdash; right: "+jlab(ans)+"</td>";
+  const ok=val===ans;
+  return "<td class='"+(ok?"ok":"no")+"'>"+(ok?"&#10003; "+jlab(ans):"&cross; you said "+jlab(val)+" &mdash; right: "+jlab(ans))+"</td>"}
+ return "<td><select data-key='"+key+"'><option value=''>predict&hellip;</option>"+JOPT.map(o=>"<option value='"+o+"'"+(val===o?" selected":"")+">"+jlab(o)+"</option>").join("")+"</select></td>"};
+const jt1=$("#jt1"),jt2=$("#jt2");
+jt1.innerHTML="<tr><th>Student ID</th><th>Name</th><th>result</th></tr>"+STUD.map((s,i)=>"<tr><td>"+s[0]+"</td><td>"+s[1]+"</td>"+cell("1",i,k[4][i])+"</tr>").join("");
+jt2.innerHTML="<tr><th>Student ID</th><th>Marks</th><th>result</th></tr>"+MARKS.map((m,i)=>"<tr><td>"+m[0]+"</td><td>"+m[1]+"</td>"+cell("2",i,k[5][i])+"</tr>").join("");
+document.querySelectorAll("#jt1 select,#jt2 select").forEach(s=>{if(!locked)s.onchange=()=>{D.jg[s.dataset.key]=s.value;save()}});
+let right=0,blank=0,tot=0;
+k[4].forEach((ans,i)=>{tot++;const v=D.jg[pkey(kind,"1",i)]||"";if(v==="")blank++;else if(v===ans)right++});
+k[5].forEach((ans,i)=>{tot++;const v=D.jg[pkey(kind,"2",i)]||"";if(v==="")blank++;else if(v===ans)right++});
+const cntPred=(D.jc&&D.jc[kind])||"",cntAns=k[3].split(" ")[0];
+let cntMsg;
+if(!cntPred)cntMsg="no prediction &mdash; right: "+cntAns+" rows";
+else if(cntPred===cntAns)cntMsg="&#10003; "+cntPred+" rows correct";
+else cntMsg="&cross; you predicted "+cntPred+" &mdash; right: "+cntAns+" rows";
+const blankNote=blank?", "+blank+" not predicted":"";
+$("#jsum").innerHTML= locked ?
+ '<div class="jsum"><b>Score: '+right+' of '+tot+' rows'+blankNote+'</b> &middot; row count: '+cntMsg+"<br>"+k[0].toUpperCase()+" &middot; "+k[3]+" &mdash; "+k[2]+'. '+(right===tot&&cntPred===cntAns?"Every prediction was right.":"The right answer is shown beside every row you missed or skipped &mdash; reset to try again.")+'</div>'
+ :'<p class="simcap">Pick kept / kept + NULL / dropped for all '+tot+' rows and a row count, then check your predictions. Your picks are saved on this device.</p>';
+$("#jk").querySelectorAll("button").forEach(o=>o.classList.toggle("cur",o.textContent===kind));
+}
+/* --- Tab 9: data-quality profiler (the 8-row order export from the Week-2 deck) --- */
+// rows: [order, date, city, amount, status, defectColumns] ; defect columns: 0=order 1=date 2=city 3=amount 4=status
+const DQ_ROWS=[
+ [1,"05-10-2026","Hyderabad","1,250","Delivered",[]],
+ [2,"05-10-2026","Hyderabad&#8203;&thinsp;&thinsp;__","980","Delivered",[2]],
+ [3,"06-10-2026","Vizag","(blank)","Delivered",[3]],
+ [4,"06-10-2026","Vijayawada","2,100","Delivered",[]],
+ [4,"06-10-2026","Vijayawada","2,100","Delivered",[0]],
+ [5,"31-02-2026","Chennai","760","Shipped",[1]],
+ [6,"07-10-2026","Bengaluru","-450","Delivered",[3]],
+ [7,"07-10-2026","Hyd","1,500","Deliverd",[2,4]]
+];
+const DQ_HEADS=["Order ID","Order Date","City","Amount (&#8377;)","Status"];
+const DQ_DIMS=[
+ ["Completeness","7/8 = 87.5%",87.5],
+ ["Uniqueness","7/8 = 87.5%",87.5],
+ ["Validity","7/8 = 87.5%",87.5],
+ ["Consistency","6/8 = 75.0%",75]
+];
+const DQ_FIRST=[
+ ["Blank amount (row 3 Vizag) &mdash; revenue cannot be computed","blank-amount",true],
+ ["Duplicate order ID (row 5) &mdash; double-counts revenue","dup",false],
+ ["City spellings (rows 2, 7) &mdash; splits one city","city",false],
+ ["Negative amount (row 6) &mdash; a refund, not a defect","neg",false]
+];
+function dq(){
+const box=$("#tut");
+const rowsHtml=DQ_ROWS.map((r,ri)=>"<tr>"+r.slice(0,5).map((c,ci)=>'<td class="dqcell" data-r="'+ri+'" data-c="'+ci+'">'+c+"</td>").join("")+"</tr>").join("");
+D.dqP=D.dqP||{};
+box.innerHTML='<p class="simcap">Click every cell that fails a rule &mdash; a trailing space, a blank, a duplicate, an impossible date, a typo, a negative amount. &ldquo;__&rdquo; marks the trailing space on row 2. Then predict the four dimension scores and pick the defect to fix first, and check it all.</p>'
+ +'<table id="dt"><tr>'+DQ_HEADS.map(h=>"<th>"+h+"</th>").join("")+"</tr>"+rowsHtml+"</table>"
+ +'<div id="dqpred"><b>Predict the scores</b>'
+ + DQ_DIMS.map((d,i)=>'<div class="prow"><span>'+d[0]+'</span><select data-d="'+i+'"><option value="">predict&hellip;</option><option value="87.5">7/8 = 87.5%</option><option value="75">6/8 = 75%</option><option value="62.5">5/8 = 62.5%</option><option value="100">8/8 = 100%</option></select><span class="fb" id="dqf'+i+'"></span></div>').join("")
+ +'<div class="prow" style="grid-template-columns:200px 1fr"><span>Fix first for revenue-by-city</span><select id="dqfirst" style="width:100%"><option value="">Pick one</option>'+DQ_FIRST.map(x=>'<option value="'+x[1]+'">'+x[0]+'</option>').join("")+'</select></div></div>'
+ +'<div style="margin:12px 0"><button class="pb" id="dqc">Check my flags &amp; predictions</button> <button class="pb" id="dqr">Reset</button></div>'
+ +'<div id="dqc2"></div>';
+box.querySelectorAll(".dqcell").forEach(td=>{
+ const key=td.dataset.r+"-"+td.dataset.c;
+ if(D.dq&&D.dq[key])td.classList.add("flag");
+ td.onclick=()=>{if(D.dqR)return;D.dq=D.dq||{};D.dq[key]=!D.dq[key];td.classList.toggle("flag",!!D.dq[key]);save()};
+});
+box.querySelectorAll("#dqpred select").forEach(s=>{
+ s.value=D.dqP[s.dataset.d!==undefined?s.dataset.d:"first"]||s.value;
+ s.onchange=()=>{D.dqP[s.dataset.d!==undefined?s.dataset.d:"first"]=s.value;save()};
+});
+if(D.dqP["first"])box.querySelector("#dqfirst").value=D.dqP["first"];
+box.querySelector("#dqr").onclick=()=>{D.dq={};D.dqR=false;D.dqP={};save();dq()};
+box.querySelector("#dqc").onclick=()=>{D.dqR=true;save();
+ const flagged=D.dq||{};
+ box.querySelectorAll(".dqcell").forEach(td=>{
+  const r=+td.dataset.r,c=+td.dataset.c,key=td.dataset.r+"-"+td.dataset.c;
+  const isDefect=DQ_ROWS[r][5].includes(c);const was=!!flagged[key];
+  td.classList.remove("flag");
+  if(isDefect&&was)td.classList.add("hit");
+  else if(isDefect&&!was)td.classList.add("miss");
+  else if(!isDefect&&was)td.classList.add("wrong");
+ });
+ let found=0,total=0;
+ DQ_ROWS.forEach((r,ri)=>r[5].forEach(c2=>{total++;if(flagged[ri+"-"+c2])found++}));
+ const wrong=Object.keys(flagged).filter(k=>{const a=k.split("-");return !DQ_ROWS[+a[0]][5].includes(+a[1])}).length;
+ // grade the four dimension predictions
+ DQ_DIMS.forEach((d,i)=>{
+  const sel=box.querySelectorAll("#dqpred select")[i];
+  const fb=box.querySelector("#dqf"+i);
+  const ok=sel.value===String(d[2]);
+  fb.innerHTML=(sel.value==="")?"&mdash; not predicted":(ok?"&#10003; "+d[1]:"&cross; right: "+d[1]);
+  fb.style.color=sel.value===""?"var(--mut)":(ok?"var(--good)":"var(--bad)");
+ });
+ const fSel=box.querySelector("#dqfirst");
+ const fOk=fSel.value==="blank-amount";
+ let html=(found===total&&!wrong?
+  '<div class="okb" style="margin-top:8px"><b>Clean profile: all '+total+' defective cells found, and no false flags.</b></div>'
+  :'<div class="okb" style="margin-top:8px"><b>'+found+' of '+total+' defective cells found</b>'+(wrong?", "+wrong+" cell(s) you flagged actually pass every rule":"")+(found<total?" &mdash; the dashed outlines show what you missed.":"")+'</div>')
+ +'<div class="scc">'+DQ_DIMS.map(d=>'<div><b>'+d[0]+'</b>'+d[1]+'</div>').join("")+'</div>'
+ +'<p class="simcap"><b>Fix first: </b>'+(fOk?'&#10003; blank amount &mdash; a revenue-by-city report cannot be built while an amount is missing.':'&cross; you picked '+(fSel.value?DQ_FIRST.find(x=>x[1]===fSel.value)[0]:"nothing")+'. Right answer: the blank amount (revenue cannot be computed).')+'</p>'
+ +'<p class="simcap"><b>The revenue story:</b> Hyderabad understated by &#8377;2,480 (three spellings split one city) &middot; Vijayawada overstated by &#8377;2,100 (one duplicate row) &middot; Vizag understated (blank amount, true value unknown). A score is not a verdict &mdash; rank defects by their impact on the decision.</p>';
+ box.querySelector("#dqc2").innerHTML=html;
+}
+}
 function esc(x){return (x||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
 const note=x=>x&&x.trim()?esc(x):"Not written.";
 function body(nm,id){let c=0,n=0;tabs.forEach((T,t)=>{const r=tabScore(t);if(r){c+=r.c;n+=r.n}});
@@ -169,15 +335,18 @@ if(r){h+='<p><b>Tutorial result:</b> '+r.c+' correct of '+r.n+' answered ('+r.to
 if(T.pr)h+='<p><b>Write it up:</b> '+T.pr+'</p><div class="ans">'+note(Q["w-"+t])+'</div>';
 T.qs.forEach((q,i)=>{const opts=T.o||q[1],ans=ansOf(T,q),why=T.o?q[2]:q[3],ch=S[t]&&i in S[t]?S[t][i]:null;
 h+='<div class="qb"><p><b>Q'+(i+1)+'.</b> '+q[0]+'</p><p><b>My answer:</b> '+(ch===null?"Not answered":opts[ch]+(ch===ans?" (correct)":" (not quite; correct answer: "+opts[ans]+")"))+'</p><p><b>Explanation:</b> '+why+'</p><p><b>What I learned:</b></p><div class="ans">'+note(Q[t+"-"+i])+'</div></div>'})}
+else{
+if(T.joins){const chk=(D.jchk||{})[D.j];h+='<p><b>Join kind explored:</b> '+(D.j||'left outer')+(chk?' (predictions checked)':' (not checked yet)')+'. See the simulator for your row-by-row predictions.</p>'}
+else if(T.dq){const fg=Object.values(D.dq||{}).filter(Boolean).length;const f1=D.dqP&&D.dqP.first;h+='<p><b>Profiling flags:</b> '+fg+' defective cell(s) flagged in the 8-row export. Scores predicted: '+(f1?'fix-first pick made':'not picked yet')+'.'+(D.dqR?' (checked)':'')+'</p>'}
 else{const wd=D.wd,we=D.we,pr=weekly(wd,we),g=weekly(GUT,GUT);h+='<p><b>My decision:</b> bake '+wd+' cakes on each weekday and '+we+' on each weekend day. <b>Weekly profit:</b> ₹'+f(pr,0)+' against ₹'+f(g,0)+' with the gut feeling of 30 a day ('+(pr>=g?"gain":"loss")+' of ₹'+f(Math.abs(pr-g),0)+').</p>';
-T.sp.forEach((x,k)=>{h+='<div class="qb"><p><b>'+x+'</b></p><div class="ans">'+note(Q["6-"+k])+'</div></div>'})
+T.sp.forEach((x,k)=>{h+='<div class="qb"><p><b>'+x+'</b></p><div class="ans">'+note(Q["6-"+k])+'</div></div>'})}
 if(T.pr){h+='<div class="qb"><p><b>Write it up:</b> '+T.pr+'</p><div class="ans">'+note(Q["w-"+t])+'</div></div>'}}
 }
 return h}
 function report(){
 const nm=$("#sn").value.trim(),id=$("#si").value.trim();
 const miss=[];if(!nm)miss.push("your name");if(!id)miss.push("your student ID number");
-let noQ=0;tabs.forEach((T,t)=>{if(t>=NT)return;(T.qs||T.sp).forEach((_,i)=>{if(words(Q[t+"-"+i])<5)noQ++});if(T.pr&&words(Q["w-"+t])<5)noQ++});
+let noQ=0;tabs.forEach((T,t)=>{if(t>=NT)return;(T.qs||T.sp||[]).forEach((_,i)=>{if(words(Q[t+"-"+i])<5)noQ++});if(T.pr&&words(Q["w-"+t])<5)noQ++});
 let h='<section class="card rep"><h2>Submission report</h2><div class="np">';
 if(miss.length)h+='<div class="warn"><b>Before you save:</b> enter '+miss.join(" and ")+' at the top of the page.</div>';
 if(noQ)h+='<div class="warn">'+noQ+' “What I learned” note(s) are empty or very short.</div>';
@@ -192,7 +361,7 @@ const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn
 const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+html],{type:"application/msword"}));a.download=fn+".doc";document.body.appendChild(a);a.click();a.remove()}}
 $("#nav").innerHTML=tabs.map((t,i)=>'<button>'+t.n+'</button>').join("");
 $("#sn").oninput=$("#si").oninput=()=>{save();if(tabs[cur].sub)report()};
-const SLUGS={dikw:0,analytics:1,"value-chain":2,dashboards:3,framing:4,stakeholders:5,bakery:6,submission:7};
+const SLUGS={dikw:0,analytics:1,"value-chain":2,dashboards:3,framing:4,stakeholders:5,bakery:6,"join-kinds":7,"data-quality":8,submission:9};
 function showHash(){const m=location.hash.replace(/^#/,"");const i=SLUGS[m];show(i!==undefined?i:0);}
 document.querySelectorAll("#nav button").forEach((b,i)=>b.onclick=()=>{show(i);history.replaceState(null,"","#"+Object.keys(SLUGS).find(k=>SLUGS[k]===i)||"")});
 window.onhashchange=showHash;

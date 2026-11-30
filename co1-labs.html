@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Analytics Labs 1.1–1.3 · Simulations</title>
+<title>Analytics Labs 1.1–1.3 &amp; 2.1–2.3 · Simulations + Power BI guided labs</title>
 <style>
-:root{--bg:#f7f6f2;--fg:#1c1c1a;--mut:#66665f;--card:#fff;--bd:#dcdad0;--ac:#2456d6;--ok:#16793d;--bad:#b42323;--wn:#c26a05;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f7f6f2;--fg:#1c1c1a;--mut:#66665f;--card:#fff;--bd:#dcdad0;--ac:#2456d6;--ok:#16793d;--bad:#b42323;--wn:#c26a05;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15161a;--fg:#ecece8;--mut:#9a9a94;--card:#1f2024;--bd:#34353a;--ac:#7aa2ff;--ok:#4ade80;--bad:#f87171;--wn:#fbbf24}}
 :root[data-theme="dark"]{--bg:#15161a;--fg:#ecece8;--mut:#9a9a94;--card:#1f2024;--bd:#34353a;--ac:#7aa2ff;--ok:#4ade80;--bad:#f87171;--wn:#fbbf24}
 html{color-scheme:light dark}
@@ -55,10 +56,10 @@ body{max-width:100%;padding:0}
 }
 </style></head><body>
 <div class="top"><div class="brand">BIDV &middot; 26MB5210E</div><div class="crumb"><a href="index.html">Course</a> &nbsp;/&nbsp; CO1 Labs</div><div class="grow"></div><a class="btn ghost" href="co1-notes.html">Notes</a> <a class="btn" href="co1-theory.html">Slides</a><a class="btn" href="co1-dashboard.html">Practice</a><a class="btn ghost" href="index.html">All modules</a></div>
-<h1>Analytics Labs 1.1 – 1.3 · Interactive simulations</h1>
-<p class="mut">Learn by doing: classify, interview, then replay a lunch rush. All data are simulated in your browser to resemble the Guild mess scans (numbers will differ slightly from the real CSV).</p>
+<h1>Analytics Labs 1.1 – 1.3 · Simulations &nbsp;+&nbsp; 2.1 – 2.3 · Power BI guided</h1>
+<p class="mut">Labs 1.1–1.3: classify, interview, then replay a lunch rush — all data simulated in your browser (numbers will differ slightly from the real CSV). Labs 2.1–2.3: guided handouts you follow in <b>Power BI Desktop</b> on the retailer case; download the datasets here, then work step by step in the tool.</p>
 <div class="id"><label>Student name<input id="sn" type="text" autocomplete="name" placeholder="Your full name"></label><label>Student ID number<input id="si" type="text" placeholder="e.g. 2400012345"></label></div>
-<div class="tabs"><button class="on" data-t="s0">The case</button><button data-t="s1">Lab 1.1 Four analytics types</button><button data-t="s2">Lab 1.2 Requirements</button><button data-t="s3">Lab 1.3 Refresh latency</button><button data-t="s4">Submission</button></div>
+<div class="tabs"><button class="on" data-t="s0">The case</button><button data-t="s1">Lab 1.1 Four analytics types</button><button data-t="s2">Lab 1.2 Requirements</button><button data-t="s3">Lab 1.3 Refresh latency</button><button data-t="s5">Week 2 case</button><button data-t="s6">Lab 2.1 Clean &amp; model</button><button data-t="s7">Lab 2.2 Quality scorecard</button><button data-t="s8">Lab 2.3 Validate the star</button><button data-t="s4">Submission</button></div>
 
 <section id="s0">
 <div class="card"><h2>The case · The lunch rush at the Guild mess</h2>
@@ -134,6 +135,92 @@ body{max-width:100%;padding:0}
 <div class="note">Power BI service: scheduled refresh allows up to 8 per day on Pro and 48 on Premium Per User or Fabric. Neither gets near R = 1–3 min, so a live operator view needs DirectQuery page refresh, streaming or an event push; the committee view is fine on a daily refresh.</div></div>
 </section>
 
+<section id="s5" hidden>
+<div class="card"><h2>The Week 2 case · A retailer’s monthly order export</h2>
+<p>The Week 2 labs use one case throughout: a small retailer’s <b>monthly order export</b>, exactly the dataset from the Week 2 theory deck. The export is deliberately messy — that is the point. You will profile it, clean it, model it, and validate the model in Power BI Desktop. The Week 1 case (the Guild mess) stays in Labs 1.1–1.3; the two cases never mix.</p>
+<div class="grid">
+<div class="sub"><h4>What you get (download at the top of each lab)</h4>
+<ul style="margin:0;padding-left:18px">
+<li><b>orders_raw.csv</b> — 8 order rows, 6 planted defects (trailing space, blank amount, duplicate order ID, impossible date, negative amount, inconsistent city spelling).</li>
+<li><b>order_lines.csv</b> — one row per invoice line: order, product, qty, unit price, amount. The star’s fact table.</li>
+<li><b>monthly_report.csv</b> — a wide report: 3 regions × months. For the unpivot practice.</li>
+<li><b>city_map.csv</b> — known city synonyms (Hyd, Hyderbad, Hyderabad). For the fuzzy merge.</li>
+<li><b>products.csv</b> — the product dimension: code, name, category.</li>
+</ul></div>
+<div class="sub"><h4>What you build</h4>
+<ul style="margin:0;padding-left:18px">
+<li><b>Lab 2.1</b> — a clean, typed dataset and a one-star model (order lines + products + dates), no fan-out.</li>
+<li><b>Lab 2.2</b> — a data-quality scorecard: completeness, uniqueness, validity, consistency, with the revenue impact shown.</li>
+<li><b>Lab 2.3</b> — validation: model total vs source total, fan-out check, and a calendar table that keeps gaps.</li>
+</ul></div>
+</div>
+<div class="note"><b>Tooling:</b> Power BI Desktop (free). Each lab is a <i>guided handout</i> — download its dataset, then follow the numbered steps in the tool. “You should see” lines are your checkpoints; a wrong number means a step was missed, so stop and find it.</div>
+<p style="margin-top:12px"><button class="on" onclick="document.querySelector('[data-t=s6]').click()">Start Lab 2.1 →</button></p></div>
+</section>
+
+<section id="s6" hidden>
+<div class="card"><h2>Lab 2.1 · Clean &amp; model a multi-source dataset</h2>
+<p class="mut">Two sources: <b>orders_raw.csv</b> (the messy export) and <b>order_lines.csv</b> + <b>products.csv</b> (the clean fact and its dimension). Build a one-star model and prove the totals reconcile.</p>
+<div class="sub"><h4>Your files</h4><div class="grid">
+<button data-dl="orders_raw">⬇ orders_raw.csv</button>
+<button data-dl="order_lines">⬇ order_lines.csv</button>
+<button data-dl="products">⬇ products.csv</button>
+</div></div>
+<h4 style="margin-top:12px">Steps</h4>
+<div class="card2"><b>1 · Load both sources</b><br>Power BI Desktop → <i>Get data → Text/CSV</i>. Open <b>orders_raw.csv</b> and <b>order_lines.csv</b>. In the loader, set <b>order ID</b> to <i>Text</i> in both, before Finish — keep it as text so leading zeros survive and the two tables can join cleanly.</div>
+<div class="card2"><b>2 · Fix the six defects in orders_raw</b><br>Transform steps (Power Query Editor → Transform tab):<br>
+&nbsp;&nbsp;① <i>Trim</i> the City column (one row has trailing spaces), then map <code>Hyd</code> → <code>Hyderabad</code> — download <b>city_map.csv</b> and use it as the synonym list.<br>
+&nbsp;&nbsp;② Blank <b>Amount</b> — replace with 0, then flag it as missing (the Vizag row; true value unknown — log it, don’t invent it).<br>
+&nbsp;&nbsp;③ <b>Duplicate order ID</b> — keep one of the two identical Vijayawada rows, remove the twin.<br>
+&nbsp;&nbsp;④ <b>Impossible date</b> (31 Feb) — mark as a data error; it is a defect, not a real date.<br>
+&nbsp;&nbsp;⑤ <b>Negative amount</b> — it is a refund; keep it but add a <b>kind</b> column (sale / refund) so the report can separate them.<br>
+&nbsp;&nbsp;⑥ <b>Status spelling</b> — <code>Deliverd</code> should be <code>Delivered</code>; normalize the values.</div>
+<div class="card2"><b>3 · Build the model (View → Model view)</b><br>One row per invoice line. <b>Fact:</b> order_lines (order ID, product code, qty, unit price, amount). <b>Dimensions:</b> products (code → name, category) and a calendar. Draw the relationship <b>order_lines.product code → products.code</b>, set the cross-filter direction <b>single</b>, and match all-to-one.</div>
+<div class="card2"><b>4 · Prove it reconciles</b><br>On a report page: the measure <code>Total = SUM(order_lines[amount])</code>. <i>You should see:</i> the model total equals the source total from the CSV (sum the amount column in Excel first) — <b>compare the model total with the source total. Always.</b></div>
+<div class="note"><b>Log it (feeds your submission report):</b> In 2–3 lines — which defect was hardest to spot, and why “compare model total vs source total” is the last gate before any dashboard is trusted.</div>
+<label style="font-size:13px"><b>Lab 2.1 log</b><textarea id="log21" placeholder="Which defect was hardest to spot, and why the total check is the last gate?"></textarea></label>
+<p style="margin-top:8px"><button class="on" onclick="document.querySelector('[data-t=s7]').click()">Continue to Lab 2.2 →</button></p></div>
+</section>
+
+<section id="s7" hidden>
+<div class="card"><h2>Lab 2.2 · Data-quality scorecard &amp; reconciliation</h2>
+<p class="mut">Score the raw export on four dimensions, then show the money impact of each defect. This is the “Profile, score, then see the revenue impact” slide made real.</p>
+<div class="sub"><h4>Your files</h4><div class="grid">
+<button data-dl="orders_raw">⬇ orders_raw.csv</button>
+<button data-dl="city_map">⬇ city_map.csv</button>
+</div></div>
+<h4 style="margin-top:12px">Steps</h4>
+<div class="card2"><b>1 · Score four dimensions</b><br>For the 8-row <b>orders_raw.csv</b>, work out each score by hand, then check it in Power Query:<br>
+&nbsp;&nbsp;<b>Completeness</b> = rows with a non-blank amount ÷ 8 &nbsp;→ <i>7/8 = 87.5%</i><br>
+&nbsp;&nbsp;<b>Uniqueness</b> = unique order IDs ÷ 8 &nbsp;→ <i>7/8 = 87.5%</i><br>
+&nbsp;&nbsp;<b>Validity</b> = valid dates ÷ 8 &nbsp;→ <i>7/8 = 87.5%</i> (31 Feb fails)<br>
+&nbsp;&nbsp;<b>Consistency</b> = city rows that match the master spelling ÷ 8 &nbsp;→ <i>6/8 = 75%</i> (the trailing-space row and the “Hyd” row both fail the master spelling).<br>
+<i>You should see:</i> exactly those four numbers.</div>
+<div class="card2"><b>2 · Show the revenue impact</b><br>Load <b>city_map.csv</b> as a mapping table. After fixing the city spellings, the “revenue by city” total is <b>understated for Hyderabad</b> (three spellings split one city) and <b>overstated for Vijayawada</b> (the duplicate row). <i>You should see:</i> Hyderabad understated by about <b>₹2,480</b>, Vijayawada overstated by about <b>₹2,100</b>.</div>
+<div class="card2"><b>3 · Rank the defects</b><br>A score is not a verdict. Order the six defects by how much each moves the revenue-by-city decision, and say which one you fix first.</div>
+<div class="note"><b>Log it (feeds your submission report):</b> Which defect moved the most money, and why a 100% completeness score can still be wrong (a clean but duplicate row).</div>
+<label style="font-size:13px"><b>Lab 2.2 log</b><textarea id="log22" placeholder="Which defect moved the most money, and can a clean score still be wrong?"></textarea></label>
+<p style="margin-top:8px"><button class="on" onclick="document.querySelector('[data-t=s8]').click()">Continue to Lab 2.3 →</button></p></div>
+</section>
+
+<section id="s8" hidden>
+<div class="card"><h2>Lab 2.3 · Validate the star: totals, fan-out, and a gapless calendar</h2>
+<p class="mut">Three checks that catch the model mistakes the dashboard hides: a fan-out (one fact row feeding two paths), a total that doesn’t reconcile, and a date dimension with a gap in it.</p>
+<div class="sub"><h4>Your files</h4><div class="grid">
+<button data-dl="order_lines">⬇ order_lines.csv</button>
+<button data-dl="products">⬇ products.csv</button>
+<button data-dl="monthly_report">⬇ monthly_report.csv (unpivot practice)</button>
+</div></div>
+<h4 style="margin-top:12px">Steps</h4>
+<div class="card2"><b>1 · The fan-out check</b><br>In Model view, look for a fact table that reaches a dimension through <i>two</i> active paths. If <b>order_lines</b> reaches products both directly <i>and</i> through a second relationship, a single “500” line can be counted twice — <i>you should see:</i> the total jump from <b>₹100</b> to <b>₹300</b> when the extra path is active. Deactivate the second relationship so only one path carries the measure.</div>
+<div class="card2"><b>2 · Total reconciles to the source</b><br>Re-run <code>Total = SUM(order_lines[amount])</code> and confirm it equals the CSV total from Excel. If it is higher, you have an active fan-out or a duplicated row.</div>
+<div class="card2"><b>3 · A calendar that keeps its gaps</b><br>Create a calendar table in Power Query (Date table → all days from the min to the max date in the data) and mark it as a <b>date table</b> in Model view. Compare: a fact table with “only days that had sales” breaks previous-year comparisons on quiet days; the calendar keeps every day so the comparison still works. <i>You should see:</i> the calendar has more rows than the distinct sale dates.</div>
+<div class="card2"><b>4 · Unpivot the wide report</b><br>Open <b>monthly_report.csv</b> (Region × Apr/May/Jun). Power Query → <i>Unpivot Columns → Unpivot Other Columns</i> on the month columns. <i>You should see:</i> 3 regions × 3 months = <b>9 rows</b> of Region · Month · Sales, and the row count is <i>rows × unpivoted columns</i>. Use <i>Unpivot Other</i> (not a fixed column list) so a new month next year unpivots automatically.</div>
+<div class="note"><b>Log it (feeds your submission report):</b> In 2–3 lines — which of the three checks (fan-out, total, calendar) would you run first before trusting a dashboard, and why the unpivot uses “Other”.</div>
+<label style="font-size:13px"><b>Lab 2.3 log</b><textarea id="log23" placeholder="Which check first, and why unpivot uses “Other”?"></textarea></label>
+<p style="margin-top:8px"><button class="on" onclick="document.querySelector('[data-t=s4]').click()">Go to Submission →</button></p></div>
+</section>
+
 <section id="s4" hidden>
 <div class="card rep"><h2>Submission report</h2><div class="np">
 <p>Your progress (lab scores, the staircase sentences, your release-1 plan) is saved on this device automatically. Download your report below. For the PDF, click <b>Save as PDF</b> and choose “Save as PDF” as the destination. Both files start with your ID. Upload the file your instructor asks for.</p>
@@ -149,7 +236,7 @@ const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
 const clk=m=>{m+=690;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 function gotoLab(t){document.querySelectorAll(".tabs button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));document.querySelectorAll("section").forEach(s=>s.hidden=s.id!==t);if(t=="s4")reportL();}
 document.querySelectorAll(".tabs button[data-t]").forEach(b=>b.onclick=()=>{gotoLab(b.dataset.t);history.replaceState(null,"","#"+b.dataset.t)});
-const LSLUGS={"lab-1-1":"s1","lab-1-2":"s2","lab-1-3":"s3",s1:"s1",s2:"s2",s3:"s3",s4:"s4",s0:"s0",case:"s0",submission:"s4"};
+const LSLUGS={"lab-1-1":"s1","lab-1-2":"s2","lab-1-3":"s3","lab-2-1":"s6","lab-2-2":"s7","lab-2-3":"s8",s1:"s1",s2:"s2",s3:"s3",s4:"s4",s0:"s0",s5:"s5",s6:"s6",s7:"s7",s8:"s8",case:"s0","week2-case":"s5",submission:"s4"};
 function labHash(){const m=location.hash.replace(/^#/,"");gotoLab( LSLUGS[m]||"s0");}
 window.onhashchange=labHash;
 requestAnimationFrame(labHash);
@@ -253,17 +340,33 @@ $("#rs3").onclick=()=>{stop();t3=180;draw3()};
 $("#pl3").onclick=()=>{stop();t3=0;draw3();tm=setInterval(()=>{t3+=2;if(t3>=180){t3=180;stop()}draw3()},45)};
 draw3();
 
+/* ---------- Week 2 guided labs: datasets + downloads ---------- */
+const W2_FILES={
+orders_raw:'Order ID,Order Date,City,Amount (INR),Status\n1,05-10-2026,Hyderabad,"1,250",Delivered\n2,05-10-2026,"Hyderabad  ",980,Delivered\n3,06-10-2026,Vizag,,Delivered\n4,06-10-2026,Vijayawada,"2,100",Delivered\n4,06-10-2026,Vijayawada,"2,100",Delivered\n5,31-02-2026,Chennai,760,Shipped\n6,07-10-2026,Bengaluru,-450,Delivered\n7,07-10-2026,Hyd,"1,500",Deliverd\n',
+order_lines:'Order ID,Product Code,Qty,Unit Price (INR),Amount (INR)\n1001,P10,2,150,300\n1001,P20,1,250,250\n1002,P10,3,150,450\n1003,P30,1,500,500\n1003,P10,1,150,150\n1004,P20,2,250,500\n',
+products:'Product Code,Product Name,Category\nP10,Chai Blend 100g,Drinks\nP20,Batik Mug,Crafts\nP30,Handwoven Scarf,Crafts\n',
+city_map:'Raw City,Master City,Region\nHyd,Hyderabad,AP\nHyderbad,Hyderabad,AP\nHyderabad,Hyderabad,AP\nVizag,Vishakhapatnam,AP\n',
+monthly_report:'Region,Apr,May,Jun\nSouth,120,135,150\nWest,98,102,115\nEast,80,88,91\n'
+};
+function dl2(key){
+ const blob=new Blob([W2_FILES[key]],{type:"text/csv"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=key+".csv";document.body.appendChild(a);a.click();a.remove();
+}
+document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dl2(b.dataset.dl));
+["log21","log22","log23"].forEach(i=>{const el=document.getElementById(i);if(el)el.oninput=saveL;});
+
 /* ---------- persistence + submission ---------- */
 const LS="bidv.co1l";
-function saveL(){try{localStorage.setItem(LS,JSON.stringify({done:[...done],st3:[1,2,3,4].map(i=>$("#st3-"+i).value||""),pick:[...pick],bud:$("#bud").value,lu:$("#lu").value,rr:$("#rr").value,n:$("#sn").value,i:$("#si").value}))}catch(e){}}
+function saveL(){try{localStorage.setItem(LS,JSON.stringify({done:[...done],st3:[0,1,2,3].map(i=>$("#st3-"+i).value||""),pick:[...pick],bud:$("#bud").value,lu:$("#lu").value,rr:$("#rr").value,n:$("#sn").value,i:$("#si").value,log2:["log21","log22","log23"].map(k=>$("#"+k).value||"")}))}catch(e){}}
 try{const z=JSON.parse(localStorage.getItem(LS)||"{}");
  (z.done||[]).forEach(i=>done.add(i));
- (z.st3||["","","",""]).forEach((v,i)=>{const el=$("#st3-"+(i+1));if(el)el.value=v});
+ (z.st3||["","","",""]).forEach((v,i)=>{const el=$("#st3-"+i);if(el)el.value=v});
  (z.pick||[]).forEach(x=>pick.add(x));
  if(z.bud)$("#bud").value=z.bud;
  if(z.lu)$("#lu").value=z.lu;
  if(z.rr)$("#rr").value=z.rr;
  if(z.n)$("#sn").value=z.n; if(z.i)$("#si").value=z.i;
+ (z.log2||["","",""]).forEach((v,i)=>{const el=$("#log2"+(i+1));if(el)el.value=v});
  if(z.st3)score(); meters(); stop(); t3=180; draw3();
 }catch(e){}
 ["st3-0","st3-1","st3-2","st3-3"].forEach(i=>$("#"+i).oninput=saveL);
@@ -274,30 +377,34 @@ const ansL=x=>x&&x.trim()?esc(x):"Not written.";
 const wordsL=x=>(x||"").trim().split(/\s+/).filter(Boolean).length;
 function bodyL(nm,id){
 const c1=done.size+" of 12";
-const st3=[1,2,3,4].map(i=>ansL($("#st3-"+i).value));
+const st3=[0,1,2,3].map(i=>ansL($("#st3-"+i).value));
 const MUv=MU.length,ME=MU.reduce((s,x)=>s+x[4],0);
 const selL=R.filter(x=>pick.has(x[0]));
 const eUsed=MU.concat(selL).reduce((s,x)=>s+x[4],0),vUsed=MU.concat(selL).reduce((s,x)=>s+x[5],0),B=+$("#bud").value;
 const L=LUN[+$("#lu").value],Rr=+$("#rr").value,TH=+$("#ts").value,d=detect(L,Rr,TH);
 const verdict=d?("miss" in d?"With R = "+Rr+" min the alarm is not shown before the lunch ends.":(d.delay<=BUD?"Within the "+BUD.toFixed(2)+"-min latency budget (delay "+d.delay+" min, alarm at "+clk(d.sh)+").":"Over the "+BUD.toFixed(2)+"-min budget by "+(d.delay-BUD).toFixed(1)+" min.")):"No crossing of the threshold on this lunch.";
-let h='<h2>Analytics Labs 1.1 – 1.3 · Submission report</h2><div class="hd"><div><b>Name:</b> '+esc(nm)+'</div><div><b>Student ID:</b> '+esc(id)+'</div><div><b>Date:</b> '+new Date().toLocaleDateString("en-IN")+'</div><div><b>Lab 1.1 Step 1:</b> '+c1+' classified correctly</div></div>';
+let h='<h2>Analytics Labs 1.1 – 1.3 &amp; 2.1 – 2.3 · Submission report</h2><div class="hd"><div><b>Name:</b> '+esc(nm)+'</div><div><b>Student ID:</b> '+esc(id)+'</div><div><b>Date:</b> '+new Date().toLocaleDateString("en-IN")+'</div><div><b>Lab 1.1 Step 1:</b> '+c1+' classified correctly</div></div>';
 h+='<h3>Lab 1.1 · One sentence per answer type</h3>';
 ["① Descriptive","② Diagnostic","③ Predictive","④ Prescriptive"].forEach((k,i)=>{h+='<div class="qb"><p><b>'+k+'</b></p><div class="ans">'+st3[i]+'</div></div>'});
 h+='<h3>Lab 1.2 · Release 1 plan ('+B+' points)</h3><div class="qb"><p><b>Musts (locked in):</b> '+MUv+' requirements, '+ME+' pts. <b>Ticked:</b> '+(selL.length?selL.map(x=>x[0]).join(", "):"none")+' → '+eUsed+'/'+B+' effort, value '+vUsed+'.</p></div>';
 h+='<h3>Lab 1.3 · Refresh-latency experiment</h3><div class="qb"><p><b>Settings:</b> Lunch '+(+$("#lu").value+1)+' · R = '+Rr+' min · θ = '+TH+' s. <b>Result:</b> '+verdict+'</p></div>';
+h+='<h3>Week 2 labs · Power BI guided handouts</h3>';
+["log21","log22","log23"].forEach((k,i)=>{h+='<div class="qb"><p><b>Lab 2.'+(i+1)+' log</b></p><div class="ans">'+ansL($("#"+k).value)+'</div></div>'});
 return h}
 function reportL(){
 const nm=$("#sn").value.trim(),id=$("#si").value.trim();
 const miss=[];if(!nm)miss.push("your name");if(!id)miss.push("your student ID number");
-let noW=0;[1,2,3,4].forEach(i=>{if(wordsL($("#st3-"+i).value)<5)noW++});
+let noW=0;[0,1,2,3].forEach(i=>{if(wordsL($("#st3-"+i).value)<5)noW++});
+let noW2=["log21","log22","log23"].filter(k=>wordsL($("#"+k).value)<5).length;
 const rep=$("#s4 .rep");
 let h='<p style="margin-top:6px">Download your report below. For the PDF, click <b>Save as PDF</b> and choose “Save as PDF” as the destination. Both files start with your ID. Upload the file your instructor asks for.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="pb" id="pdf"'+(miss.length?' disabled':'')+'>Save as PDF</button><button class="pb" id="doc"'+(miss.length?' disabled':'')+'>Download Word (.doc)</button></p>';
 if(miss.length)h='<div class="warn"><b>Before you save:</b> enter '+miss.join(" and ")+' at the top of the page.</div>'+h;
 else if(noW)h+='<div class="warn">'+noW+' staircase sentence(s) are empty or very short.</div>';
 else h+='<div class="okb">All parts are complete. Ready to download.</div>';
+if(noW2)h+='<div class="note"><b>'+noW2+' Week 2 log(s) are empty or very short.</b> They are included in the report as written — add a line or two before you download.</div>';
 $(".np").innerHTML=h;
 $("#rb").innerHTML=bodyL(nm,id);
-const fn="BIDV_Labs1_"+id.replace(/[^\w-]+/g,"_");
+const fn="BIDV_Labs_"+id.replace(/[^\w-]+/g,"_");
 $("#pdf").onclick=()=>{const old=document.title;document.title=fn;window.onafterprint=()=>{document.title=old};window.print()};
 $("#doc").onclick=()=>{const st='body{font-family:system-ui,Arial,sans-serif;font-size:11pt}h2,h3{color:#1F2A44}h3{border-top:1px solid #bbb;padding-top:6pt}.ans{background:#f3efe3;padding:6pt;margin:3pt 0;white-space:pre-wrap}.qb{margin:6pt 0 10pt}';
 const html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>'+fn+'</title><style>'+st+'</style></head><body>'+bodyL(nm,id)+'</body></html>';
