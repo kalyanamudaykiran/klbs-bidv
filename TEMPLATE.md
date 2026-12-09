@@ -20,7 +20,7 @@ Single source of truth for every new module (CO2 → CO6). Build against this, n
 | CO | Module | State |
 |---|---|---|
 | CO1 | Analytics Taxonomy & the Data Lifecycle | **shipped** (`co1-theory.html` slides + `co1-dashboard.html` + `co1-labs.html`) |
-| CO2 | KPI & Metric Design | coming soon |
+| CO2 | KPI & Metric Design | **shipped** (`co2/` = the KPI Lab: 8 self-contained lesson folders, each Learn → Explore → Build in Power BI → Check &amp; reflect, with sibling CSV/JSON data and a hidden `#facilitator` answer-key view; plus `co2-notes.html` — the house exam-notes page: per-lesson sections, cross-cutting cheat sheet, final checklist, fold-out practice paper). CO2's "clubbed" shape breaks the CO1 file pattern on purpose: one lesson folder per idea instead of separate theory/dashboard/labs pages, and its tile carries `KPI Lab` + `Notes` buttons (no Slides/Practice/Labs). Keep CO3+ on the CO1 file pattern unless the material itself ships as a combined courseware — then copy the CO2 shape, not the CO1 one |
 | CO3 | Visualization Principles & Chart Selection | coming soon |
 | CO4 | Dashboard Build in Power BI / Tableau | coming soon |
 | CO5 | Data Storytelling | coming soon |
