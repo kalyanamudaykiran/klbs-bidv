@@ -104,8 +104,32 @@ footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font
 
 .see{background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin:10px 0}.tip{color:var(--mute)}.step ol,.step ul,.sec ol,.sec ul{padding-left:22px}.step li{margin:6px 0}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}summary{cursor:pointer}
 </style>
+<style>
+/* house top nav (shared with co1-* pages) */
+.co2nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:10px 18px;background:#0F172A;border-bottom:1px solid #2B3A55}
+.co2nav .brand{font-size:13px;letter-spacing:2px;color:#F5B041;font-weight:700}
+.co2nav .crumb{font-size:13px;color:#94A3B8}
+.co2nav .crumb a{color:#94A3B8;text-decoration:none}
+.co2nav .crumb a:hover{color:#E2E8F0}
+.co2nav .grow{flex:1}
+.co2nav .btn{display:inline-flex;align-items:center;text-decoration:none;background:#F5B041;color:#14213D;font-weight:700;font-size:13px;padding:7px 15px;border-radius:7px}
+.co2nav .btn.ghost{background:transparent;color:#E2E8F0;border:1px solid #2B3A55}
+.co2nav .btn.ghost:hover{border-color:#F5B041;color:#F5B041}
+@media print{.co2nav{display:none}}
+</style>
 </head>
 <body>
+<nav class="co2nav">
+  <div class="brand">BIDV &middot; 26MB5210E</div>
+  <div class="crumb"><a href="../../index.html">Course</a> &nbsp;/&nbsp; CO2 &middot; KPI &amp; Metric Design &middot; <a href='../index.html'>KPI lessons</a></div>
+  <div class="grow"></div>
+  <a class="btn ghost" href="../index.html">Slides</a>
+  <a class="btn ghost" href="../index.html">Practice</a>
+  <a class="btn ghost" href="../index.html">Labs</a>
+  <a class="btn" href="../../co2-notes.html">Notes</a> <a class="btn ghost" href="../../index.html">All modules</a>
+</nav>
+
 <script>
 window.LESSON={
 num:3,title:'The Gaming Lab',
