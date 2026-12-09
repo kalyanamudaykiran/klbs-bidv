@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone: Your KPI Set</title>
+<meta name="claude:search" content="Capstone lesson for a KPI and metric design module. Learners choose a fictional Indian business scenario, design a compact KPI set with a north-star measure, drivers, counter-metric, thresholds and owners, test it against six quality tests, then build a one-page Power BI dashboard on a cafe-chain dataset and answer check questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/* KPI Lab shared styles. Idea: a warehouse pick-ticket: mono numerals on paper, safety-yellow for what changed, teal for what holds. */
+:root{--paper:#f4f5f0;--card:#ffffff;--ink:#14201b;--mute:#5d6b64;--line:#d9ddd3;--teal:#0d7a68;--teal-soft:#dff0ea;--hi:#ffd23f;--hi-soft:#fff2bd;--bad:#c8431f;--bad-soft:#fbe3da;--good:#1f8a4c;--blue:#2f5fa8;
+--disp:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.1;margin:0}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{max-width:1100px;margin:0 auto;padding:28px 16px 0}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.top h1{font-size:clamp(34px,6vw,58px);font-weight:800;margin:10px 0 12px;letter-spacing:-.02em}
+.top h1 mark{background:linear-gradient(transparent 58%,var(--hi) 58%);color:inherit;padding:0 .08em}
+.lead{max-width:62ch;color:var(--mute);font-size:18px;margin:0 0 22px}
+.steps{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.steps button{flex:1 0 auto;min-width:0;background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:12px 18px 10px;text-align:left;cursor:pointer;color:var(--mute)}
+.steps .n{display:block;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.steps .t{display:block;font:700 18px/1.2 var(--disp);color:inherit;margin-top:4px}
+.steps button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hi)}
+.steps button:hover{color:var(--ink)}
+.steps .done::after{content:" ✓";color:var(--good)}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+.panel[hidden]{display:none}
+.sec{margin:0 0 44px}
+.sec>h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:8px}
+.sec>p{max-width:68ch;margin:0 0 14px}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--hi);background:var(--hi-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:68ch}
+.next{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:12px 18px;font-weight:600;cursor:pointer}
+.next:hover{background:var(--teal);color:#fff}.next:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.seg button{background:none;border:0;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.big{font:700 40px/1 var(--mono);letter-spacing:-.02em}
+.bar2{display:grid;grid-template-columns:160px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar2 .tr{background:var(--line);height:20px;border-radius:4px;overflow:hidden}
+.bar2 .fl{height:100%;background:var(--teal);transition:width .35s}.bar2 .fl.alt{background:var(--hi)}.bar2 .fl.bad{background:var(--bad)}
+.bar2 .v{font:600 15px var(--mono);text-align:right}
+@media (max-width:560px){.bar2{grid-template-columns:100px minmax(0,1fr) 64px}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media (max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tile .v{font:700 28px/1.2 var(--mono);margin-top:6px}.tile .s{color:var(--mute);font-size:13px}
+.lab{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.ctl{position:sticky;top:8px}@media (max-width:900px){.ctl{position:static}}
+.ctl fieldset{border:0;padding:0;margin:0 0 16px}
+.ctl legend{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;padding:0}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.ctl label.sl{display:block}
+.ctl input[type=radio],.ctl input[type=checkbox]{accent-color:var(--teal);margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.sl{display:block;margin:10px 0}.sl .row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.sl .row b{font:600 14px var(--mono)}
+.pred label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--card);cursor:pointer}
+.pred input{margin-top:4px;accent-color:var(--teal)}
+textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);resize:vertical}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t th{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+table.t td.n,table.t th.n{font-family:var(--mono);text-align:right}
+table.t tr.hl td{background:var(--hi-soft)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:0 0 26px}
+.step .k{font:800 28px/1 var(--mono);color:var(--teal)}.step h3{font-size:22px;margin-bottom:6px}
+.code{position:relative;background:var(--ink);color:var(--paper);border-radius:8px;padding:42px 14px 14px;margin:10px 0;overflow-x:auto}
+.code pre{margin:0;font:13px/1.55 var(--mono);white-space:pre}
+.code button{position:absolute;top:8px;right:8px;background:var(--hi);color:#14201b;border:0;border-radius:6px;padding:4px 10px;font:600 12px var(--mono);cursor:pointer}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.tag{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--teal-soft);color:var(--teal);border-radius:4px;padding:4px 7px}
+.frm{display:grid;gap:12px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+@media (max-width:700px){.frow{grid-template-columns:minmax(0,1fr)}}
+.frow input[type=text],.frow select,.name input{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper)}
+.res{font:600 13px var(--mono)}.res.ok{color:var(--good)}.res.no{color:var(--bad)}
+.hint{grid-column:1/-1;color:var(--bad);font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--paper);cursor:pointer}
+.pick input{accent-color:var(--teal)}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.codebox{font:700 34px/1 var(--mono);letter-spacing:.1em;background:var(--hi);color:#14201b;padding:10px 16px;border-radius:8px;display:inline-block}
+.name{max-width:360px}.name label{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.fac h3{font-size:20px;margin:18px 0 6px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--mono);fill:var(--mute)}
+.chart .ax{stroke:var(--line)}.chart .gl{stroke:var(--line);stroke-dasharray:2 3}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}footer a{color:inherit}
+
+.see{background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin:10px 0}.tip{color:var(--mute)}.step ol,.step ul,.sec ol,.sec ul{padding-left:22px}.step li{margin:6px 0}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<script>
+window.LESSON={
+num:8,title:'Capstone',
+kicker:'Lesson 8 · Capstone',
+h1:'Design the numbers a <mark>business</mark> would run on',
+lead:'Pick a business, design a small set of numbers for it, test them, then build one dashboard in Power BI.',
+learn:`
+<div class="note"><b>In one line.</b> Pick a few numbers, write down how each is worked out, give each an owner, and add a safety number where cheating is possible.</div>
+<div class="sec"><span class="kicker">1 · What you learned</span><h2>One line per lesson</h2>
+<div class="card" style="overflow-x:auto"><table class="t"><tbody>
+<tr><td>1</td><td>Write down exactly how a number is worked out.</td></tr>
+<tr><td>2</td><td>Watch an early number, and check the final result later.</td></tr>
+<tr><td>3</td><td>Add a safety number so nobody can cheat.</td></tr>
+<tr><td>4</td><td>Split one big number into small parts, each with an owner.</td></tr>
+<tr><td>5</td><td>Do not react to normal ups and downs.</td></tr>
+<tr><td>6</td><td>Draw red and amber lines sensibly. Test them.</td></tr>
+<tr><td>7</td><td>Judge customers by what they earn you, not by what they cost.</td></tr></tbody></table></div></div>
+<div class="sec"><span class="kicker">2 · Six checks</span><h2>Ask these about your own numbers</h2>
+<div class="grid3"><div class="card"><span class="kicker">1</span><h3>Clear?</h3><p>Can a stranger work it out from your written formula?</p></div>
+<div class="card"><span class="kicker">2</span><h3>Has an owner?</h3><p>Is there one person who can change it?</p></div>
+<div class="card"><span class="kicker">3</span><h3>Fair?</h3><p>Can we compare stores or teams without unfairness?</p></div>
+<div class="card"><span class="kicker">4</span><h3>On time?</h3><p>Do we see it early enough to act?</p></div>
+<div class="card"><span class="kicker">5</span><h3>Safe?</h3><p>Is there a safety number against cheating?</p></div>
+<div class="card"><span class="kicker">6</span><h3>Connected?</h3><p>Does it add up to the main result?</p></div></div>
+<p style="margin-top:12px">Keep it small. A cricket scoreboard shows only a few numbers, and everyone understands the match. Aim for eight numbers or fewer.</p></div>
+`,
+explore:`
+<div class="sec"><span class="kicker">Step 1 · Choose a scenario</span><h2>Which business will you design for?</h2>
+<div class="grid3" id="scen"></div><div id="scenDetail" class="note" hidden></div></div>
+<div class="sec" id="formSec" hidden><span class="kicker">Step 2 · Design your KPI set</span><h2>Fill in the blanks. Be specific.</h2>
+<div class="card" id="form"></div></div>
+<div class="sec" id="testSec" hidden><span class="kicker">Step 3 · Test it</span><h2>Mark each test honestly</h2>
+<div class="card" id="tests"></div><p id="testScore" style="font-weight:600;margin-top:10px"></p>
+<p><button class="next" id="copy">Copy my KPI set</button> <span id="copyMsg" style="margin-left:10px;color:var(--mute)"></span></p></div>`,
+buildTitle:'Build a one-page dashboard on the ChaiPoint data',
+buildIntro:"ChaiPoint is a fictional cafe chain with 12 stores in five cities and 26 weeks of data. Build one page that a store-operations head could read in two minutes. The data hides two stories: look for them.",
+files:[{file:'chaipoint_weekly.csv',label:'chaipoint_weekly.csv (312 rows)'}],
+build:[{"h": "Write your metric cards first", "body": "<ol><li>Before touching Power BI, take a sheet of paper (or a text box later). For each of your five measures, write the Name, Formula, Owner and one Caveat.</li></ol><p>This takes five minutes and saves an hour of confusion later.</p>"}, {"h": "Load the data", "body": "<ol><li>Home → <b>Get data</b> → <b>Text/CSV</b> → <span class=\"mono\">chaipoint_weekly.csv</span> → <b>Transform Data</b>.</li><li>Rename the query to <b>chaipoint</b>.</li><li>Set <span class=\"mono\">week_start</span> to <b>Date</b>; <span class=\"mono\">footfall</span>, <span class=\"mono\">bills</span>, <span class=\"mono\">staff_hours</span>, <span class=\"mono\">complaints</span> to <b>Whole Number</b>; <span class=\"mono\">sales</span>, <span class=\"mono\">wastage_value</span>, <span class=\"mono\">avg_rating</span> to <b>Decimal Number</b>.</li><li>Home → <b>Close &amp; Apply</b>.</li></ol><p class=\"see\"><b>You should see:</b> 312 rows: 12 stores × 26 weeks.</p>"}, {"h": "Write the measures", "body": "<p>Create the measures <b>one at a time</b>. Power BI accepts only one measure per box.</p><ol><li>Right-click <b>chaipoint</b> → <b>New measure</b>. Paste each formula, one at a time.</li><li>Format Conversion and Wastage % as <b>Percentage</b> with 2 decimals. Format Avg Bill Value and Sales per Staff Hour with 2 decimals.</li></ol><p class=\"see\"><b>You should see:</b> Cards: Sales 81,887,879; Avg Bill Value 167.02; Conversion about 62%; Wastage % 4.75%.</p>", "code": ["Sales = SUM ( chaipoint[sales] )", "Bills = SUM ( chaipoint[bills] )", "Avg Bill Value = DIVIDE ( [Sales], [Bills] )", "Conversion = DIVIDE ( [Bills], SUM ( chaipoint[footfall] ) )", "Wastage % = DIVIDE ( SUM ( chaipoint[wastage_value] ), [Sales] )", "Sales per Staff Hour = DIVIDE ( [Sales], SUM ( chaipoint[staff_hours] ) )", "Complaints per 1000 Bills = DIVIDE ( SUM ( chaipoint[complaints] ), [Bills] ) * 1000", "Median Wastage = MEDIANX ( ALLSELECTED ( chaipoint[store_id] ), [Wastage %] )", "Wastage Flag = IF ( [Wastage %] > 1.5 * [Median Wastage], \"Investigate\", \"\" )"]}, {"h": "Add the red line for wastage", "body": "<ol><li>Modeling → <b>New parameter</b> → <b>Numeric range</b>.</li><li>Name <b>Wastage Red</b>; Decimal number; Minimum 3; Maximum 12; Increment 0.5; Default 6. Keep the slicer ticked. Click Create.</li><li>Create the colour measure below (right-click chaipoint → New measure).</li></ol><p class=\"see\"><b>You should see:</b> A slider on the page. Drag it between 3 and 12.</p>", "code": ["Bar Color = IF ( [Wastage %] * 100 > 'Wastage Red'[Wastage Red Value], \"#D64545\", \"#3BA776\" )"]}, {"h": "Lay out the page", "body": "<ol><li><b>Top row:</b> four <b>Cards</b>: Sales, Avg Bill Value, Wastage %, Sales per Staff Hour.</li><li><b>Middle left:</b> a <b>Line chart</b> with <span class=\"mono\">week_start</span> on X-axis and <b>Sales</b> on Y-axis. Make a second line chart with <b>Avg Bill Value</b>.</li><li><b>Middle right:</b> a <b>Clustered bar chart</b> with <span class=\"mono\">store_id</span> on Y-axis and <b>Wastage %</b> on X-axis. Format icon → Visual → Bars → Colors → <b>fx</b> → Format style <b>Field value</b> → <b>Bar Color</b>.</li><li><b>Bottom:</b> a <b>Table</b> with <span class=\"mono\">store_id</span>, <b>Sales per Staff Hour</b>, <b>Wastage %</b>, <b>Complaints per 1000 Bills</b>, <b>Wastage Flag</b>.</li><li>Add a <b>Slicer</b> on <span class=\"mono\">city</span> and place the Wastage Red slider near the bars.</li></ol><p class=\"see\"><b>You should see:</b> Bars in red above the line you set. S12 is the highest, at 7.61%.</p>"}, {"h": "Look for the two stories", "body": "<ol><li><b>Story 1 (a store with a problem):</b> in the table, click <b>Wastage %</b> to sort. Check the same store on Complaints and in a small line chart of avg_rating. Three measures point the same way.</li><li><b>Story 2 (a store that changed something):</b> click store <b>S05</b> in the bar chart. Look at the Sales and Avg Bill Value line charts. Something changes around 13 July 2026.</li><li>Use a <b>Slicer</b> on <span class=\"mono\">week_start</span> to compare Avg Bill Value before and after that date.</li></ol><p class=\"see\"><b>You should see:</b> S12: wastage jumps in mid-June and the rating drops. S05: Avg Bill Value falls from about 169.71 to 148.42 from 13 July.</p>"}, {"h": "Write what you found", "body": "<ol><li>Add a <b>Text box</b> (Insert → Text box) near each story.</li><li>In each box write: what you see, what you think it means, and one question you would ask the store manager.</li><li>Write the one action that happens when a store is red.</li></ol><p><button class=\"next\" data-go=\"check\">Check my numbers →</button></p>"}],
+check:{items:[
+{id:'sales',label:'Total sales across all stores and weeks (₹)',t:'num',ans:81887879,tol:1,hint:'Sum of the sales column.'},
+{id:'abv',label:'Average bill value, all stores (₹)',t:'num',ans:167.02,tol:0.05,hint:'Sales ÷ Bills.'},
+{id:'wp',label:'Chain wastage % of sales',t:'num',ans:4.75,tol:0.02,hint:'Sum of wastage_value ÷ Sales.'},
+{id:'st',label:'Store with the highest wastage %',t:'sel',opts:['S03','S06','S10','S12'],ans:'S12',hint:'Bar chart of Wastage % by store.'},
+{id:'wp12',label:'That store’s wastage % of sales',t:'num',ans:7.61,tol:0.03,hint:'Filter the card to the store.'},
+{id:'sph',label:'Store with the highest sales per staff hour',t:'sel',opts:['S01','S04','S05','S09'],ans:'S01',hint:'Sales per Staff Hour by store.'},
+{id:'abv5a',label:'S05 average bill value before week 15 (weeks starting before 13 Jul 2026) (₹)',t:'num',ans:169.71,tol:0.1,hint:'Filter to S05 and week_start < 13 Jul 2026.'},
+{id:'abv5b',label:'S05 average bill value from 13 Jul 2026 (₹)',t:'num',ans:148.42,tol:0.1,hint:'Same store, weeks from 13 Jul 2026 onward.'},
+{id:'q1',label:'S05 ran a promotion from week 15 and its average bill value fell. The best pair of measures to judge the promotion is',t:'sel',opts:['Bills only','Avg bill value only','Sales and contribution margin per week','Footfall only'],ans:'Sales and contribution margin per week',hint:'You need an outcome measure that nets the trade-off, not either side alone.'}],
+reflect:[{id:'r1',title:'Dashboard story.',prompt:'In about 100 words, write what you would say to the operations head about S12 and S05, and the one question you would ask each store manager.',min:50},{id:'r2',title:'What you would change.',prompt:'Pick one lesson from the module and say how it changed the KPI set you designed in Explore.',min:25}]},
+facilitator:`<h3>Suggested timing (120 minutes, or two sittings)</h3><table class="t"><tr><th>Step</th><th>Minutes</th><th>What to do</th></tr><tr><td>Learn</td><td class="n">10</td><td>Revisit the module checklist; students recall one trap from each lesson.</td></tr><tr><td>Explore</td><td class="n">35</td><td>Individual design, then swap with a neighbour for a peer test. Use the six tests as the rubric.</td></tr><tr><td>Build in Power BI</td><td class="n">55</td><td>One page. Pairs are fine.</td></tr><tr><td>Check and debrief</td><td class="n">20</td><td>Two volunteers present their dashboard and the response protocol they wrote.</td></tr></table>
+<h3>Expected answers (ChaiPoint)</h3><table class="t"><tr><th>Item</th><th>Answer</th></tr><tr><td>Total sales</td><td class="n">₹8,18,87,879 over 312 store-weeks</td></tr><tr><td>Avg bill / conversion / wastage</td><td class="n">₹167.02 / 62.2% / 4.75%</td></tr><tr><td>S12</td><td class="n">Wastage 7.61% (about 5.3% before mid-June, about 9.2% from week 11), rating 4.11 against about 4.35, 209 complaints, lowest sales per staff hour (₹411)</td></tr><tr><td>S01</td><td class="n">Highest sales per staff hour (₹601), wastage 4.05%</td></tr><tr><td>S05</td><td class="n">Avg bill ₹169.71 before 13 Jul, ₹148.42 from 13 Jul (down 12.5%), after a promotion that lifted bill counts</td></tr></table>
+<h3>Marking guidance</h3><p>Grade the Explore design on the six tests, not on the choice of KPI. Good answers state formulas, give a counter-metric that is on the other side of a trade-off, and name an owner for every driver. Weak answers list eight vague nouns ("customer satisfaction", "quality"). For the dashboard, check that both stories are visible without opening a table.</p>`,
+init:function(K){
+ var SC=[
+ {id:'chai',name:'ChaiPoint',tag:'Cafe chain, 12 stores',desc:'A cafe chain growing from Hyderabad to Pune. Franchise owners complain that head office tracks sales only. You have weekly store data.',q:'What should store operations run on every Monday?',data:true},
+ {id:'hosp',name:'Arogya Clinics',tag:'OPD clinic network',desc:'Seven outpatient clinics with long queues. The head wants a measure of "quality of care" that doctors cannot game by shortening consultations.',q:'What are the five measures you would put on the head’s wall?',data:false},
+ {id:'edu',name:'SkillRamp',tag:'Online learning app',desc:'An edtech app with 40,000 sign-ups a month and 4% finishing a course. Marketing is paid on sign-ups, content on completions.',q:'What is the north star, and who is rewarded for what?',data:false}];
+ var FIELDS=[['ns','North-star outcome and formula','e.g. contribution margin per store per week = sales minus food, staff and wastage cost'],['d1','Driver 1 (with owner)','Name, formula, owner'],['d2','Driver 2 (with owner)','Name, formula, owner'],['d3','Driver 3 (with owner)','Name, formula, owner'],['gm','Most gameable KPI and how it would be gamed','The cheapest way someone could improve the number without helping the business'],['cm','Counter-metric','On the other side of the trade-off'],['lead','One leading indicator and its lag','What it predicts, and how long before'],['th','Threshold rule','Floor, stretch, red and amber, plus what happens on red'],['rv','How often you will review and what you will retire','Cadence and what you would remove']];
+ var TESTS=[['Defined','Could a stranger recompute each KPI from my formulas?'],['Actionable','Does every driver have one named owner who can change it?'],['Comparable','Would comparisons across stores, teams or months be fair (mix and volume)?'],['Timely','Is there a leading indicator for any slow outcome?'],['Robust','Does every gameable KPI have a counter-metric?'],['Connected','Do the drivers reconcile to the north star?']];
+ var cur=K.store.get('scen')||null,sc=K.$('#scen');
+ function showScen(){SC.forEach(function(s){var b=sc.querySelector('[data-id='+s.id+']');b.style.outline=cur===s.id?'3px solid var(--teal)':'none'});
+  var s=SC.filter(function(x){return x.id===cur})[0];if(!s)return;K.$('#scenDetail').hidden=false;K.$('#scenDetail').innerHTML='<b>'+s.name+'.</b> '+s.desc+' <b>Brief:</b> '+s.q+(s.data?' The Power BI build uses this dataset.':' This scenario is design only. Use the ChaiPoint data for the Power BI build.');K.$('#formSec').hidden=false;K.$('#testSec').hidden=false}
+ SC.forEach(function(s){var c=K.el('button','card','<span class="kicker">'+s.tag+'</span><h3>'+s.name+'</h3><p>'+s.desc+'</p>');c.setAttribute('data-id',s.id);c.style.textAlign='left';c.style.cursor='pointer';c.style.font='inherit';c.addEventListener('click',function(){cur=s.id;K.store.set('scen',cur);showScen()});sc.appendChild(c)});
+ var fm=K.$('#form');FIELDS.forEach(function(f){var d=K.el('div','','<label style="display:block;font-weight:600;margin:12px 0 4px" for="f_'+f[0]+'">'+f[1]+'</label><textarea id="f_'+f[0]+'" rows="2" placeholder="'+K.esc(f[2])+'"></textarea>');fm.appendChild(d);var t=d.querySelector('textarea'),v=K.store.get('f_'+f[0]);if(v)t.value=v;t.addEventListener('input',function(){K.store.set('f_'+f[0],t.value)})});
+ var tb=K.$('#tests'),tv={};try{tv=JSON.parse(K.store.get('tests')||'{}')}catch(e){}
+ TESTS.forEach(function(t,i){var l=K.el('label','','<span style="display:flex;gap:10px;margin:8px 0;cursor:pointer"><input type="checkbox" style="accent-color:var(--teal);margin-top:4px"'+(tv[i]?' checked':'')+'><span><b>'+(i+1)+'. '+t[0]+'.</b> '+t[1]+'</span></span>');tb.appendChild(l);l.querySelector('input').addEventListener('change',function(e){tv[i]=e.target.checked;K.store.set('tests',JSON.stringify(tv));score()})});
+ function score(){var n=Object.keys(tv).filter(function(k){return tv[k]}).length;K.$('#testScore').textContent=n+' of 6 tests passed'+(n<6?'. Revise the weakest one before you build.':'. Now ask a neighbour to try to break it.')}
+ K.$('#copy').addEventListener('click',function(){var s=SC.filter(function(x){return x.id===cur})[0],t='KPI set for '+(s?s.name:'(no scenario)')+'\n\n'+FIELDS.map(function(f){return f[1]+': '+(K.$('#f_'+f[0]).value||'(blank)')}).join('\n\n');
+  try{navigator.clipboard.writeText(t).then(function(){K.$('#copyMsg').textContent='Copied.'},function(){K.$('#copyMsg').textContent='Copy was blocked. Select your answers and copy them by hand.'})}catch(e){K.$('#copyMsg').textContent='Copy was blocked. Select your answers and copy them by hand.'}});
+ showScen();score();
+}};
+</script>
+<script>window.__DATA={};</script>
+<script>/* KPI Lab shared runtime. A lesson page defines window.LESSON, then loads this file. */
+(function(){
+'use strict';
+var L=window.LESSON;
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var KEY='kpilab.l'+L.num+'.';
+var store={get:function(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+var pct=function(x,d){return (x*100).toFixed(d==null?2:d)+'%'};
+var fmt=function(n){return Number(n).toLocaleString('en-IN')};
+var NS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- chart helpers (SVG strings; every label is a value the chart reaches) ---------- */
+function scale(d0,d1,r0,r1){return function(v){return r0+(v-d0)/(d1-d0||1)*(r1-r0)}}
+function niceTicks(lo,hi,n){var span=hi-lo||1,step=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/step;step*=m>=5?5:m>=2?2:1;var t=[],s=Math.ceil(lo/step)*step;for(;s<=hi+1e-9;s+=step)t.push(+s.toFixed(10));return t}
+/* line chart: opts {w,h,series:[{name,vals,color,dash,width}],xlabels,ymin,ymax,fmt,markers:[{i,label,color}],xt:[idx..],band:[lo,hi]} */
+function lineChart(el,o){
+  var w=o.w||720,h=o.h||300,m={l:46,r:12,t:12,b:o.xTitle?44:28},n=o.series[0].vals.length;
+  var all=[].concat.apply([],o.series.map(function(s){return s.vals.filter(function(v){return v!=null})}));
+  var lo=o.ymin!=null?o.ymin:Math.min.apply(null,all),hi=o.ymax!=null?o.ymax:Math.max.apply(null,all);
+  var x=scale(0,n-1,m.l,w-m.r),y=scale(lo,hi,h-m.b,m.t),f=o.fmt||function(v){return v};
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Line chart')+'">';
+  niceTicks(lo,hi,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+f(t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/>';
+  if(o.band)s+='<rect x="'+m.l+'" y="'+y(o.band[1])+'" width="'+(w-m.l-m.r)+'" height="'+(y(o.band[0])-y(o.band[1]))+'" fill="var(--teal-soft)" opacity=".7"/>';
+  (o.xt||[]).forEach(function(i){s+='<text x="'+x(i)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+esc(o.xlabels[i])+'</text>'});
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  o.series.forEach(function(se){
+    var d='',pen=false;se.vals.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
+    s+='<path d="'+d+'" fill="none" stroke="'+(se.color||'var(--teal)')+'" stroke-width="'+(se.width||2)+'"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+' stroke-linejoin="round"/>';
+    if(se.dots)se.vals.forEach(function(v,i){if(v!=null)s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(se.dotR||3)+'" fill="'+(se.dotColor&&se.dotColor[i]||se.color||'var(--teal)')+'"/>'});
+  });
+  (o.markers||[]).forEach(function(mk){s+='<circle cx="'+x(mk.i)+'" cy="'+y(mk.v)+'" r="5" fill="'+(mk.color||'var(--bad)')+'" stroke="var(--card)" stroke-width="2"/>'+(mk.label?'<text x="'+x(mk.i)+'" y="'+(y(mk.v)-9)+'" text-anchor="middle" style="fill:var(--ink);font-weight:600">'+esc(mk.label)+'</text>':'')});
+  if(o.legend)o.series.forEach(function(se,i){s+='<g transform="translate('+(m.l+8+i*150)+',10)"><line x1="0" x2="18" y1="0" y2="0" stroke="'+(se.color||'var(--teal)')+'" stroke-width="3"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+'/><text x="24" y="4">'+esc(se.name)+'</text></g>'});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+/* scatter: opts {pts:[{x,y,label,color,big}],xmin,xmax,ymin,ymax,xfmt,yfmt,xTitle,yTitle} */
+function scatter(el,o){
+  var w=o.w||720,h=o.h||340,m={l:56,r:16,t:14,b:44};
+  var x=scale(o.xmin,o.xmax,m.l,w-m.r),y=scale(o.ymin,o.ymax,h-m.b,m.t);
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Scatter chart')+'">';
+  niceTicks(o.ymin,o.ymax,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+(o.yfmt?o.yfmt(t):t)+'</text>'});
+  niceTicks(o.xmin,o.xmax,6).forEach(function(t){s+='<text x="'+x(t)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+(o.xfmt?o.xfmt(t):t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/><line class="ax" x1="'+m.l+'" x2="'+m.l+'" y1="'+m.t+'" y2="'+(h-m.b)+'"/>';
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  if(o.yTitle)s+='<text transform="translate(12,'+((m.t+h-m.b)/2)+') rotate(-90)" text-anchor="middle">'+esc(o.yTitle)+'</text>';
+  (o.lines||[]).forEach(function(l){s+='<line x1="'+x(l.x1)+'" x2="'+x(l.x2)+'" y1="'+y(l.y1)+'" y2="'+y(l.y2)+'" stroke="'+(l.color||'var(--mute)')+'" stroke-dasharray="4 4"/>'});
+  o.pts.forEach(function(p){s+='<circle cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="'+(p.big?7:5)+'" fill="'+(p.color||'var(--teal)')+'" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"><title>'+esc(p.label||'')+'</title></circle>'+(p.label&&p.show?'<text x="'+(x(p.x)+9)+'" y="'+(y(p.y)+4)+'" style="fill:var(--ink);font-weight:600">'+esc(p.label)+'</text>':'')});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+function hbars(el,rows,o){ // rows:[{label,v,text,color}]
+  o=o||{};var mx=o.max||Math.max.apply(null,rows.map(function(r){return Math.abs(r.v)}))||1,h='';
+  rows.forEach(function(r){h+='<div class="bar2" style="grid-template-columns:'+(o.lw||'170px')+' minmax(0,1fr) 78px"><span>'+esc(r.label)+'</span><div class="tr"><div class="fl'+(r.cls?' '+r.cls:'')+'" style="width:'+(Math.abs(r.v)/mx*100)+'%"></div></div><span class="v">'+esc(r.text!=null?r.text:r.v)+'</span></div>'});
+  el.innerHTML=h;
+}
+function csvParse(t){var L=t.trim().split(/\r?\n/),h=L[0].split(','),o=[];for(var i=1;i<L.length;i++){var c=L[i].split(','),r={};h.forEach(function(k,j){r[k]=c[j]});o.push(r)}return o}
+function fetchJSON(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.json()})}
+function fetchText(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.text()})}
+
+/* ---------- page skeleton ---------- */
+var TABS=[['learn','Learn'],['explore','Explore'],['build','Build in Power BI'],['check','Check and reflect']];
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+document.title=L.title;
+var top=el('header','top','<div class="eyebrow">'+L.kicker+'</div><h1>'+L.h1+'</h1><p class="lead">'+L.lead+'</p>');
+var nav=el('nav','steps');nav.setAttribute('role','tablist');
+TABS.forEach(function(t,i){var b=el('button','', '<span class="n">Step '+(i+1)+'</span><span class="t">'+t[1]+'</span>');b.id='tab-'+t[0];b.setAttribute('role','tab');b.dataset.tab=t[0];nav.appendChild(b)});
+top.appendChild(nav);document.body.appendChild(top);
+var main=el('main');document.body.appendChild(main);
+function go(label,to){return '<p style="margin-top:22px"><button class="next" data-go="'+to+'">'+label+'</button></p>'}
+var GETREADY="<div class=\"sec\"><span class=\"kicker\">Before you start</span><h2>Set up Power BI first (5 minutes)</h2>\n<details open><summary><b>A. Get ready</b></summary>\n<ol>\n<li><b>Install Power BI Desktop.</b> It is free. It runs only on Windows. Open the Microsoft Store, search for \"Power BI Desktop\" and click Install. On a Mac, use a Windows PC or a lab computer.</li>\n<li><b>Save the data files.</b> Click the Save buttons above (or take them from the lesson folder in the offline zip). Put them together in one new folder, for example <span class=\"mono\">Documents\\KPI_Lab</span>.</li>\n<li><b>Open Power BI Desktop.</b> Close the welcome screen. You will see a blank report page.</li>\n<li><b>Save your work now.</b> File → Save as → name it, for example <span class=\"mono\">Lesson_YourName.pbix</span>. Press Ctrl+S often.</li></ol></details>\n<details><summary><b>B. The clicks you will use again and again</b></summary>\n<ul>\n<li><b>Load a CSV file:</b> Home → Get data → Text/CSV → choose the file → Open → click <b>Transform Data</b>.</li>\n<li><b>Change a column type:</b> in the Power Query window, click the small icon at the left of the column name (it shows ABC or 123) and pick the type.</li>\n<li><b>Finish loading:</b> Home → <b>Close &amp; Apply</b>. The window closes and your tables appear in the Data pane on the right.</li>\n<li><b>New measure:</b> right-click the table in the Data pane → <b>New measure</b> → paste the formula in the bar at the top → Enter.</li>\n<li><b>New column:</b> click the table in the Data pane → <b>Table tools</b> → <b>New column</b> → paste → Enter.</li>\n<li><b>Format a measure:</b> click it in the Data pane → <b>Measure tools</b> → choose the format (for example Percentage) and the decimal places.</li>\n<li><b>Add a chart:</b> click an empty spot on the report page → click an icon in the <b>Visualizations</b> pane → drag fields from the Data pane into the boxes (Axis, Values and so on).</li>\n<li><b>Something went wrong?</b> Press Ctrl+Z. Check that table and column names are spelled exactly as in the formula. A red wavy line in the formula bar means a typo.</li></ul></details></div>";
+var panels={learn:L.learn+go('Now break it yourself →','explore'),explore:L.explore+go('Build it in Power BI →','build'),build:buildHTML()+go('Check my numbers →','check'),check:''};
+TABS.forEach(function(t){var s=el('section','panel',panels[t[0]]||'');s.id=t[0];s.setAttribute('role','tabpanel');s.hidden=true;main.appendChild(s)});
+var fac=el('section','panel','<div class="sec fac"><span class="kicker">Facilitator view</span><h2>Run sheet and answers</h2><p>This view is not linked from the lesson tabs, but anyone who knows the address can open it. For a graded run, share a copy without it.</p>'+L.facilitator+'<h3>Verify a completion code</h3><div class="name"><label for="vName">Student name</label><input type="text" id="vName"></div><div class="name" style="margin-top:8px"><label for="vCode">Code</label><input type="text" id="vCode"></div><p><button class="ghost" id="vGo">Verify</button> <span id="vOut" class="res"></span></p></div>');
+fac.id='facilitator';fac.hidden=true;main.appendChild(fac);
+document.body.appendChild(el('footer','','All data in this lesson is synthetic and describes fictional companies. <a href="#facilitator">Facilitator view</a>'));
+
+function buildHTML(){
+  var h='<div class="sec"><span class="kicker">Power BI Desktop · about 40 minutes</span><h2>'+L.buildTitle+'</h2><p>'+L.buildIntro+'</p><div class="dl" id="dl"></div><p id="dlMsg" style="color:var(--mute)"></p></div>'+GETREADY;
+  L.build.forEach(function(s,i){
+    h+='<div class="step"><div class="k">'+(i+1)+'</div><div><h3>'+s.h+'</h3>'+s.body;
+    (s.code||[]).forEach(function(c,j){var id='code'+i+'_'+j;h+='<div class="code"><button data-copy="'+id+'">Copy</button><pre id="'+id+'">'+esc(c)+'</pre></div>'});
+    h+='</div></div>';
+  });
+  return h;
+}
+
+/* ---------- tabs ---------- */
+var ALL=['learn','explore','build','check','facilitator'];
+function show(){var h=(location.hash||'').slice(1);if(ALL.indexOf(h)<0)h='learn';
+  ALL.forEach(function(t){var p=$('#'+t);if(p)p.hidden=(t!==h);var b=$('#tab-'+t);if(b)b.setAttribute('aria-selected',t===h?'true':'false')});
+  if(h!=='facilitator')window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+$$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.tab})});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go})});
+
+/* ---------- copy + downloads ---------- */
+$$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var t=$('#'+b.dataset.copy).textContent,ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+  try{navigator.clipboard.writeText(t).then(ok,function(){selectNode(b.dataset.copy)})}catch(e){selectNode(b.dataset.copy)}})});
+function selectNode(id){var r=document.createRange();r.selectNodeContents($('#'+id));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+if(!(window.claude&&claude.use)&&(L.files||[]).length){L.files.forEach(function(f){var a=el('a','next','Save '+f.label);a.href=f.file;a.setAttribute('download',f.file);a.style.textDecoration='none';a.style.display='inline-block';a.style.marginRight='8px';$('#dl').appendChild(a)});$('#dlMsg').textContent='These files are also in this lesson folder.'}
+if(window.claude&&claude.use&&(L.files||[]).length){claude.use('downloads').then(function(dl){
+  if(!dl){$('#dlMsg').textContent='File downloads are not available in this view. Your faculty will share the data files.';return}
+  L.files.forEach(function(f){var b=el('button','next','Save '+f.label);b.addEventListener('click',function(){
+    fetchText(f.file).then(function(t){return dl.save({filename:f.file,data:t})}).then(function(){$('#dlMsg').textContent='Saved '+f.file+'.'}).catch(function(e){$('#dlMsg').textContent=(e&&e.code==='declined')?'Save cancelled.':'Could not save '+f.file+'. Ask your faculty for the file.'})});$('#dl').appendChild(b)});
+}).catch(function(){})}
+
+/* ---------- check ---------- */
+var C=L.check,frm=el('div','sec');
+frm.innerHTML='<span class="kicker">Enter what your Power BI report shows</span><h2>Do your numbers match the data?</h2><p>'+(C.intro||'Percentages to two decimals, for example 1.12. A wrong answer gets a hint, not the answer.')+'</p><div class="name"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" placeholder="Used only to create your completion code"></div><div class="frm" id="frm" style="margin-top:16px"></div>';
+$('#check').appendChild(frm);
+C.items.forEach(function(it){
+  var d=el('div','frow'),l=el('label','',esc(it.label));l.htmlFor='f_'+it.id;d.appendChild(l);
+  if(it.t==='num'){var i=el('input');i.type='text';i.inputMode='decimal';i.id='f_'+it.id;d.appendChild(i)}
+  else if(it.t==='sel'){var s=el('select');s.id='f_'+it.id;s.innerHTML='<option value="">Choose…</option>'+it.opts.map(function(o){return '<option>'+esc(o)+'</option>'}).join('');d.appendChild(s)}
+  else{var w=el('div','pick');w.id='f_'+it.id;it.opts.forEach(function(o){var lb=el('label'),cb=el('input');cb.type='checkbox';cb.value=o;lb.appendChild(cb);lb.appendChild(document.createTextNode(o));w.appendChild(lb)});d.appendChild(w)}
+  d.appendChild(el('div','res')).id='res_'+it.id;var h=el('div','hint');h.id='hint_'+it.id;h.hidden=true;d.appendChild(h);$('#frm').appendChild(d);
+  var sv=store.get('f_'+it.id);if(sv&&it.t!=='multi')$('#f_'+it.id).value=sv;
+});
+var rf=el('div','sec');rf.innerHTML='<span class="kicker">Reflect in your own words</span><h2>Write what needs judgement</h2>'+C.reflect.map(function(r){return '<p style="margin-top:14px"><b>'+esc(r.title)+'</b> '+esc(r.prompt)+'</p><textarea id="'+r.id+'" placeholder="At least '+r.min+' words."></textarea>'}).join('')+'<p style="margin-top:14px"><button class="next" id="doCheck">Check everything</button></p><div class="card" id="outcome" hidden><div class="score"><div class="big" id="scoreN"></div><div id="scoreT"></div></div><div id="codeWrap" hidden style="margin-top:14px"><span class="kicker">Your completion code</span><div class="codebox" id="code"></div><p style="color:var(--mute)">Send this code and your name to your faculty. <button class="ghost" id="copySummary">Copy my summary</button> <span id="copyMsg"></span></p></div></div>';
+$('#check').appendChild(rf);
+C.reflect.forEach(function(r){var e=$('#'+r.id),v=store.get(r.id);if(v)e.value=v;e.addEventListener('input',function(){store.set(r.id,e.value)})});
+var who=$('#who'),wv=store.get('who');if(wv)who.value=wv;who.addEventListener('input',function(){store.set('who',who.value)});
+function val(it){var e=$('#f_'+it.id);if(it.t==='num'){var v=parseFloat(String(e.value).replace(/[,%₹\s]/g,''));return isNaN(v)?null:v}if(it.t==='sel')return e.value||null;return $$('input:checked',e).map(function(c){return c.value}).sort()}
+function words(s){return (s.trim().match(/\S+/g)||[]).length}
+function hash(name,score){var s=name.trim().toLowerCase()+'|L'+L.num+'|'+score,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().slice(-5).padStart(5,'0')}
+var lastSummary='',N=C.items.length;
+$('#doCheck').addEventListener('click',function(){
+  var ok=0,lines=[];
+  C.items.forEach(function(it){var v=val(it),good=false;
+    if(it.t==='num')good=v!==null&&Math.abs(v-it.ans)<=(it.tol||0)+1e-9;else if(it.t==='sel')good=v===it.ans;else good=v.length===it.ans.length&&v.every(function(x,i){return x===it.ans.slice().sort()[i]});
+    if(it.t!=='multi')store.set('f_'+it.id,String(v==null?'':v));
+    var empty=v===null||(Array.isArray(v)&&!v.length),r=$('#res_'+it.id),h=$('#hint_'+it.id);
+    r.textContent=good?'✓ correct':empty?'enter a value':'✗ not yet';r.className='res '+(good?'ok':'no');h.hidden=good||empty;h.textContent=it.hint;
+    if(good)ok++;lines.push(it.label+': '+(Array.isArray(v)?v.join(', '):v)+(good?' ✓':' ✗'))});
+  var rOk=C.reflect.every(function(r){return words($('#'+r.id).value)>=r.min}),name=who.value.trim(),msg=[];
+  if(ok<N)msg.push((N-ok)+' number'+(N-ok>1?'s':'')+' to fix.');
+  C.reflect.forEach(function(r){if(words($('#'+r.id).value)<r.min)msg.push(r.title+' needs at least '+r.min+' words.')});if(!name)msg.push('Add your name.');
+  $('#outcome').hidden=false;$('#scoreN').textContent=ok+'/'+N;$('#scoreT').textContent=msg.length?msg.join(' '):'All checks passed.';
+  var done=ok===N&&rOk&&!!name;$('#codeWrap').hidden=!done;
+  if(done){var code=hash(name,N+'of'+N);$('#code').textContent=code;lastSummary='Lesson '+L.num+' · '+name+' · '+N+'/'+N+' · code '+code+'\n'+lines.join('\n')+'\n\n'+C.reflect.map(function(r){return r.title+': '+$('#'+r.id).value}).join('\n');store.set('done','1');$('#tab-check').classList.add('done')}
+  $('#outcome').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('#copySummary').addEventListener('click',function(){try{navigator.clipboard.writeText(lastSummary).then(function(){$('#copyMsg').textContent='Copied.'},function(){$('#copyMsg').textContent='Copy failed. Select the code by hand.'})}catch(e){$('#copyMsg').textContent='Copy failed. Select the code by hand.'}});
+if(store.get('done'))$('#tab-check').classList.add('done');
+$('#vGo').addEventListener('click',function(){var n=$('#vName').value,c=$('#vCode').value.trim().toUpperCase(),o=$('#vOut');if(!n||!c){o.textContent='Enter both.';o.className='res no';return}var g=hash(n,N+'of'+N)===c;o.textContent=g?'✓ valid':'✗ does not match';o.className='res '+(g?'ok':'no')});
+
+show();
+window.KL={$:$,$$:$$,store:store,pct:pct,fmt:fmt,esc:esc,lineChart:lineChart,scatter:scatter,hbars:hbars,csvParse:csvParse,fetchJSON:fetchJSON,fetchText:fetchText,el:el,niceTicks:niceTicks};
+if(L.init)L.init(window.KL);
+})();
+</script>
+</body>
+</html>

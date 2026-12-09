@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KPI Lab</title>
+<meta name="claude:search" content="Course hub for an eight-lesson module on KPI and metric design. Each lesson is an interactive page with a short explanation, an experiment, a Power BI build and a check-your-work form. Lists the lessons in order with their data sets.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f5f0;--card:#fff;--ink:#14231e;--mute:#5a6b64;--line:#d9ddd5;--teal:#0f7b64;--hi:#ffd23f}
+@media(prefers-color-scheme:dark){:root{--paper:#101815;--card:#18231f;--ink:#eef2ee;--mute:#9db0a8;--line:#2b3b35;--teal:#3fc4a3;--hi:#e0b020}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 20px 56px}
+.k{font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+h1{font:800 clamp(34px,6vw,56px)/1.05 'Bricolage Grotesque',sans-serif;margin:8px 0 14px}h1 mark{background:var(--hi);color:#14231e;padding:0 6px}
+.lead{color:var(--mute);max-width:640px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin-top:28px}
+a.c{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;text-decoration:none;color:inherit}
+a.c:hover,a.c:focus-visible{border-color:var(--teal);outline:2px solid var(--teal);outline-offset:1px}
+a.c h2{font:700 21px 'Bricolage Grotesque',sans-serif;margin:4px 0 6px}a.c p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.d{font:500 12px 'IBM Plex Mono',monospace;color:var(--mute)}
+.flow{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 0}.flow span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px}
+footer{margin-top:36px;color:var(--mute);font-size:14px;max-width:680px}
+</style>
+</head>
+<body><main>
+<span class="k">KPI and metric design</span>
+<h1>KPI <mark>Lab</mark></h1>
+<p class="lead">Eight interactive lessons. Each one has the same four steps: learn the idea, run an experiment, build it in Power BI, then check your numbers and write a short reflection.</p>
+<div class="flow"><span>1 Learn</span><span>2 Explore</span><span>3 Build in Power BI</span><span>4 Check and reflect</span></div>
+<div class="grid">
+<a class="c" href="01_One_Number_Many_Answers/index.html"><span class="k">Lesson 1</span><h2>One Number, Many Answers</h2><p>Define an error rate five ways and see five answers. Write the metric card.</p><span class="d">scan_log · operators</span></a>
+<a class="c" href="02_Early_Signals_Late_Proof/index.html"><span class="k">Lesson 2</span><h2>Early Signals, Late Proof</h2><p>Vanity, leading and lagging measures. Find the lag in a festive sale.</p><span class="d">festive_sale_daily</span></a>
+<a class="c" href="03_The_Gaming_Lab/index.html"><span class="k">Lesson 3</span><h2>The Gaming Lab</h2><p>Change a bonus rule and watch who is paid. Add the counter-metric.</p><span class="d">scan_log · operators</span></a>
+<a class="c" href="04_Grow_the_Tree/index.html"><span class="k">Lesson 4</span><h2>Grow the Tree</h2><p>Pull six levers on a margin model. Give every leaf an owner.</p><span class="d">customers · orders</span></a>
+<a class="c" href="05_Signal_or_Noise/index.html"><span class="k">Lesson 5</span><h2>Signal or Noise</h2><p>Control limits, run rule, Simpson's paradox and small-sample luck.</p><span class="d">daily_facility_kpi · pick_orders</span></a>
+<a class="c" href="06_Red_Amber_Green/index.html"><span class="k">Lesson 6</span><h2>Red Amber Green</h2><p>Tune thresholds, backtest, hold out weeks, spot overfitting.</p><span class="d">guild_weekly_kpis</span></a>
+<a class="c" href="07_Which_Channel_Pays/index.html"><span class="k">Lesson 7</span><h2>Which Channel Pays</h2><p>CAC, payback, cohorts and why blended retention fell.</p><span class="d">customers · orders · marketing_spend</span></a>
+<a class="c" href="08_Capstone_KPI_Set/index.html"><span class="k">Lesson 8</span><h2>Capstone KPI Set</h2><p>Design a KPI set, test it, build a one-page dashboard.</p><span class="d">chaipoint_weekly</span></a>
+</div>
+<footer>All data is synthetic and describes fictional companies. Your progress is saved only in the browser you use. Open a lesson, then add <b>#facilitator</b> to the end of its address for the teaching notes and answer key.</footer>
+</main></body></html>

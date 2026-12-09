@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which Channel Pays</title>
+<meta name="claude:search" content="An interactive lesson on channel economics, CAC, payback and cohort retention for a fictional lunch-subscription startup. Learners compare five acquisition channels, allocate a marketing budget, see how a shifting channel mix makes blended retention fall though no channel got worse, then build the cohort model in Power BI.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/* KPI Lab shared styles. Idea: a warehouse pick-ticket: mono numerals on paper, safety-yellow for what changed, teal for what holds. */
+:root{--paper:#f4f5f0;--card:#ffffff;--ink:#14201b;--mute:#5d6b64;--line:#d9ddd3;--teal:#0d7a68;--teal-soft:#dff0ea;--hi:#ffd23f;--hi-soft:#fff2bd;--bad:#c8431f;--bad-soft:#fbe3da;--good:#1f8a4c;--blue:#2f5fa8;
+--disp:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.1;margin:0}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{max-width:1100px;margin:0 auto;padding:28px 16px 0}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.top h1{font-size:clamp(34px,6vw,58px);font-weight:800;margin:10px 0 12px;letter-spacing:-.02em}
+.top h1 mark{background:linear-gradient(transparent 58%,var(--hi) 58%);color:inherit;padding:0 .08em}
+.lead{max-width:62ch;color:var(--mute);font-size:18px;margin:0 0 22px}
+.steps{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.steps button{flex:1 0 auto;min-width:0;background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:12px 18px 10px;text-align:left;cursor:pointer;color:var(--mute)}
+.steps .n{display:block;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.steps .t{display:block;font:700 18px/1.2 var(--disp);color:inherit;margin-top:4px}
+.steps button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hi)}
+.steps button:hover{color:var(--ink)}
+.steps .done::after{content:" ✓";color:var(--good)}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+.panel[hidden]{display:none}
+.sec{margin:0 0 44px}
+.sec>h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:8px}
+.sec>p{max-width:68ch;margin:0 0 14px}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--hi);background:var(--hi-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:68ch}
+.next{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:12px 18px;font-weight:600;cursor:pointer}
+.next:hover{background:var(--teal);color:#fff}.next:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.seg button{background:none;border:0;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.big{font:700 40px/1 var(--mono);letter-spacing:-.02em}
+.bar2{display:grid;grid-template-columns:160px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar2 .tr{background:var(--line);height:20px;border-radius:4px;overflow:hidden}
+.bar2 .fl{height:100%;background:var(--teal);transition:width .35s}.bar2 .fl.alt{background:var(--hi)}.bar2 .fl.bad{background:var(--bad)}
+.bar2 .v{font:600 15px var(--mono);text-align:right}
+@media (max-width:560px){.bar2{grid-template-columns:100px minmax(0,1fr) 64px}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media (max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tile .v{font:700 28px/1.2 var(--mono);margin-top:6px}.tile .s{color:var(--mute);font-size:13px}
+.lab{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.ctl{position:sticky;top:8px}@media (max-width:900px){.ctl{position:static}}
+.ctl fieldset{border:0;padding:0;margin:0 0 16px}
+.ctl legend{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;padding:0}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.ctl label.sl{display:block}
+.ctl input[type=radio],.ctl input[type=checkbox]{accent-color:var(--teal);margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.sl{display:block;margin:10px 0}.sl .row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.sl .row b{font:600 14px var(--mono)}
+.pred label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--card);cursor:pointer}
+.pred input{margin-top:4px;accent-color:var(--teal)}
+textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);resize:vertical}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t th{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+table.t td.n,table.t th.n{font-family:var(--mono);text-align:right}
+table.t tr.hl td{background:var(--hi-soft)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:0 0 26px}
+.step .k{font:800 28px/1 var(--mono);color:var(--teal)}.step h3{font-size:22px;margin-bottom:6px}
+.code{position:relative;background:var(--ink);color:var(--paper);border-radius:8px;padding:42px 14px 14px;margin:10px 0;overflow-x:auto}
+.code pre{margin:0;font:13px/1.55 var(--mono);white-space:pre}
+.code button{position:absolute;top:8px;right:8px;background:var(--hi);color:#14201b;border:0;border-radius:6px;padding:4px 10px;font:600 12px var(--mono);cursor:pointer}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.tag{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--teal-soft);color:var(--teal);border-radius:4px;padding:4px 7px}
+.frm{display:grid;gap:12px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+@media (max-width:700px){.frow{grid-template-columns:minmax(0,1fr)}}
+.frow input[type=text],.frow select,.name input{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper)}
+.res{font:600 13px var(--mono)}.res.ok{color:var(--good)}.res.no{color:var(--bad)}
+.hint{grid-column:1/-1;color:var(--bad);font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--paper);cursor:pointer}
+.pick input{accent-color:var(--teal)}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.codebox{font:700 34px/1 var(--mono);letter-spacing:.1em;background:var(--hi);color:#14201b;padding:10px 16px;border-radius:8px;display:inline-block}
+.name{max-width:360px}.name label{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.fac h3{font-size:20px;margin:18px 0 6px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--mono);fill:var(--mute)}
+.chart .ax{stroke:var(--line)}.chart .gl{stroke:var(--line);stroke-dasharray:2 3}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}footer a{color:inherit}
+
+.see{background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin:10px 0}.tip{color:var(--mute)}.step ol,.step ul,.sec ol,.sec ul{padding-left:22px}.step li{margin:6px 0}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<script>
+window.LESSON={
+num:7,title:'Which Channel Pays',
+kicker:'Lesson 7 · Channel economics and cohorts',
+h1:'The cheapest customer is <mark>rarely</mark> the best one',
+lead:'A food startup gets customers from five channels. Find out which channels earn money, and why the overall retention number fell.',
+learn:`
+<div class="note"><b>In one line.</b> Do not choose the cheapest way to get customers. Choose the way that brings customers who stay and earn you money.</div>
+<div class="sec"><span class="kicker">1 · Three words</span><h2>Cost, earning, break-even</h2>
+<div class="grid3"><div class="card"><span class="kicker">CAC</span><h3>Cost to get one customer</h3><p>Example: you spend ₹10,000 on ads and get 10 customers. CAC is ₹1,000.</p></div>
+<div class="card"><span class="kicker">Margin per customer</span><h3>What the customer earns for us</h3><p>Add up the profit from all that customer's orders over the months.</p></div>
+<div class="card"><span class="kicker">Payback</span><h3>Break-even month</h3><p>The month when the customer has earned back the CAC. After that it is profit.</p></div></div></div>
+<div class="sec"><span class="kicker">2 · Cohorts</span><h2>Customers grouped by joining month</h2>
+<p>Think of a school. The Class of 2024 and the Class of 2025 are two groups. You ask, "How many of each class are still here after a year?" A <b>cohort</b> is just a group that joined in the same month. We check how many from each group keep ordering.</p></div>
+<div class="sec"><span class="kicker">3 · A trap</span><h2>The overall average can fall even if nothing got worse</h2>
+<p>A hostel mess has 50 students who eat daily and 50 who eat sometimes. Next month, 50 more "sometimes" students join. The average meals per student falls, but nobody changed their habit. Only the mix changed. So always split the average by group before you react.</p></div>
+`,
+explore:`
+<div class="sec"><span class="kicker">Predict first</span><h2>Which channel has the best return on each rupee of acquisition spend over six months?</h2>
+<div class="pred"><label><input type="radio" name="pred" value="Paid Social"> Paid Social</label><label><input type="radio" name="pred" value="Search"> Search</label><label><input type="radio" name="pred" value="Referral"> Referral</label><label><input type="radio" name="pred" value="Corporate"> Corporate</label></div>
+<p><button class="next" id="lock">Lock my prediction</button> <span id="lockMsg" style="margin-left:10px;color:var(--mute)"></span></p></div>
+<div class="sec" id="econSec" hidden><span class="kicker">Part A · Channel economics</span><h2>Cumulative margin per customer against what it cost to win them</h2>
+<div class="card" style="overflow-x:auto"><table class="t" id="et"><thead><tr><th>Channel</th><th class="n">Customers (Jan–May)</th><th class="n">CAC</th><th class="n">6-month CM</th><th class="n">Payback</th><th class="n">6-month CM ÷ CAC</th></tr></thead><tbody></tbody></table></div>
+<div class="card" style="margin-top:12px"><label style="display:flex;gap:12px;flex-wrap:wrap" id="chSel"></label><div id="cu"></div><p style="color:var(--mute);font-size:13px;margin:6px 0 0">Solid line: cumulative contribution margin per customer by month since signup. Dashed line: CAC.</p></div></div>
+<div class="sec" id="allocSec" hidden><span class="kicker">Part B · Spend a budget</span><h2>You have ₹10,00,000. Split it.</h2>
+<div class="lab"><div class="card ctl" id="alloc"></div><div><div class="tiles"><div class="tile"><div class="l">Customers won</div><div class="v" id="tN">–</div></div><div class="tile"><div class="l">6-month CM</div><div class="v" id="tR">–</div></div><div class="tile"><div class="l">Net of spend</div><div class="v" id="tNet">–</div><div class="s" id="tNetS"></div></div></div><div class="card"><div id="ab"></div></div><p style="color:var(--mute)">Assumes each extra rupee wins customers at the same CAC. In reality costs rise as a channel saturates: Referral and Corporate would not absorb a large budget.</p></div></div></div>
+<div class="sec" id="mixSec" hidden><span class="kicker">Part C · The mix shift</span><h2>Why did blended retention fall?</h2>
+<div class="card"><label style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:8px"><span><input type="radio" name="mv" value="bl" checked> Blended</span><span><input type="radio" name="mv" value="ch"> By channel</span><span><input type="radio" name="mv" value="ex"> Blended against what mix alone predicts</span></label><div id="mc"></div><p id="mcN" style="margin:10px 0 0;color:var(--mute)"></p></div></div>
+<div class="sec"><span class="kicker">Reflect</span><h2>The board asks you to cut Paid Social. What do you tell them?</h2><textarea id="refl1" placeholder="Use the numbers, and name what you would test before cutting."></textarea></div>`,
+buildTitle:'Build the cohort and channel model',
+buildIntro:"Use the three Guild Lunch files. You will build CAC, cumulative margin per customer, payback and a cohort retention matrix. This is the hardest build in the module, so go slowly and check each number.",
+files:[{file:'customers.csv',label:'customers.csv (1,800)'},{file:'orders.csv',label:'orders.csv (37,612)'},{file:'marketing_spend.csv',label:'marketing_spend.csv (40 rows)'}],
+build:[{"h": "Load the three files", "body": "<ol><li>Home → <b>Get data</b> → <b>Text/CSV</b> → <span class=\"mono\">customers.csv</span> → <b>Transform Data</b>. Then <b>New Source</b> → <b>Text/CSV</b> for <span class=\"mono\">orders.csv</span> and again for <span class=\"mono\">marketing_spend.csv</span>.</li><li>customers: set <span class=\"mono\">signup_date</span> and <span class=\"mono\">cohort_month</span> to <b>Date</b>.</li><li>orders: set <span class=\"mono\">order_date</span> to <b>Date</b> and the money columns to <b>Decimal Number</b>.</li><li>marketing_spend: set <span class=\"mono\">month_start</span> to <b>Date</b>, <span class=\"mono\">spend</span> to Decimal Number and <span class=\"mono\">signups</span> to Whole Number.</li><li>Home → <b>Close &amp; Apply</b>.</li></ol><p class=\"see\"><b>You should see:</b> Three tables: customers 1,800 rows; orders 37,612 rows; marketing_spend 40 rows.</p>"}, {"h": "Create a small channel table", "body": "<ol><li>Go to <b>Modeling</b> → <b>New table</b>. Paste the formula. This table lists each channel once, so we can link the other tables to it.</li></ol><p class=\"see\"><b>You should see:</b> A new table <b>channels</b> with five rows.</p>", "code": ["channels = DISTINCT ( customers[channel] )"]}, {"h": "Connect the tables", "body": "<ol><li>Open <b>Model view</b>.</li><li>Drag <span class=\"mono\">channel</span> from <b>channels</b> to <span class=\"mono\">channel</span> in <b>customers</b>.</li><li>Drag <span class=\"mono\">channel</span> from <b>channels</b> to <span class=\"mono\">channel</span> in <b>marketing_spend</b>.</li><li>Drag <span class=\"mono\">customer_id</span> from <b>customers</b> to <span class=\"mono\">customer_id</span> in <b>orders</b>.</li><li>All three lines should be <b>One to many</b>, Single direction.</li></ol><p class=\"see\"><b>You should see:</b> channels sits in the middle with lines to customers and marketing_spend. customers has a line to orders.</p>"}, {"h": "Add the keys", "body": "<ol><li>Click table <b>orders</b> → <b>Table tools</b> → <b>New column</b>. Paste the first formula, press Enter. Do the same for the other two.</li><li>Go to <b>Modeling</b> → <b>New table</b> for the fourth formula. It makes a list of the months 0 to 5.</li></ol><p>month_k = how many months after signup the order was placed. 0 is the signup month.</p><p class=\"see\"><b>You should see:</b> In Data view, orders now has order_month, cohort_month and month_k. The new table <b>months</b> has the values 0 to 5.</p>", "code": ["order_month = DATE ( YEAR ( orders[order_date] ), MONTH ( orders[order_date] ), 1 )", "cohort_month = RELATED ( customers[cohort_month] )", "month_k = DATEDIFF ( orders[cohort_month], orders[order_month], MONTH )", "months = SELECTCOLUMNS ( GENERATESERIES ( 0, 5, 1 ), \"k\", [Value] )"]}, {"h": "CAC and customers", "body": "<p>Create the measures <b>one at a time</b>. Power BI accepts only one measure per box.</p><ol><li>Right-click <b>customers</b> → <b>New measure</b>. Paste each formula below in turn.</li><li>Format CAC with 0 decimals.</li></ol><p><b>CAC</b> = marketing spend divided by signups, for January to May only, so every customer has at least six months of history.</p><p class=\"see\"><b>You should see:</b> Put <b>channels[channel]</b> and <b>CAC</b> in a Table. Search is about 928, Referral 348, Corporate 2,397, Paid Social 796.</p>", "code": ["Customers = DISTINCTCOUNT ( customers[customer_id] )", "Customers (Jan-May) = CALCULATE ( [Customers], customers[cohort_month] <= DATE ( 2026, 5, 1 ) )", "Spend = SUM ( marketing_spend[spend] )", "Signups = SUM ( marketing_spend[signups] )", "CAC = DIVIDE ( CALCULATE ( [Spend], marketing_spend[month_start] <= DATE ( 2026, 5, 1 ) ), CALCULATE ( [Signups], marketing_spend[month_start] <= DATE ( 2026, 5, 1 ) ) )"]}, {"h": "Cumulative margin and payback", "body": "<p>Create the measures <b>one at a time</b>. Power BI accepts only one measure per box.</p><ol><li>Create each measure below (in the table <b>customers</b>).</li><li>Build a <b>Table</b> visual: <span class=\"mono\">channels[channel]</span>, <b>Customers (Jan-May)</b>, <b>CAC</b>, <b>CM per Customer 6M</b>, <b>Payback Month</b>.</li><li>Add a <b>Line chart</b>: <span class=\"mono\">months[k]</span> on X-axis, <b>CM per Customer to Month</b> on Y-axis, <span class=\"mono\">channels[channel]</span> in Legend.</li></ol><p class=\"see\"><b>You should see:</b> CM per Customer 6M: Paid Social 597, Search 1,172, Referral 2,244, Corporate 5,328. Payback month: Search 4, Referral 1, Corporate 3, Paid Social blank (never pays back).</p>", "code": ["CM per Customer to Month =\nVAR k = MAX ( months[k] )\nVAR cm = CALCULATE ( SUM ( orders[contribution_margin] ), FILTER ( ALL ( orders[month_k] ), orders[month_k] <= k ), customers[cohort_month] <= DATE ( 2026, 5, 1 ) )\nRETURN DIVIDE ( cm, [Customers (Jan-May)] )", "CM per Customer 6M = CALCULATE ( [CM per Customer to Month], months[k] = 5 )", "Payback Month = MINX ( FILTER ( VALUES ( months[k] ), [CM per Customer to Month] >= [CAC] ), months[k] + 1 )"]}, {"h": "Build the cohort retention matrix", "body": "<p>Create the measures <b>one at a time</b>. Power BI accepts only one measure per box.</p><ol><li>Create the three measures below.</li><li>Add a <b>Matrix</b>. Drag <span class=\"mono\">customers[cohort_month]</span> into <b>Rows</b>, <span class=\"mono\">orders[month_k]</span> into <b>Columns</b>, <b>Retention</b> into <b>Values</b>.</li><li>Format Retention as Percentage with 1 decimal. Then Format icon → Cell elements → Background color → on, to get a colour scale.</li></ol><p class=\"see\"><b>You should see:</b> Each row starts at about 100% for month 0 and falls to the right. Retention M2 for the January cohort is <b>43.3%</b> and for July <b>36.6%</b>.</p>", "code": ["Active = DISTINCTCOUNT ( orders[customer_id] )", "Retention = DIVIDE ( [Active], CALCULATE ( [Customers], ALL ( orders[month_k] ) ) )", "Retention M2 = CALCULATE ( [Retention], orders[month_k] = 2 )"]}, {"h": "Check for the mix shift", "body": "<ol><li>Add a <b>100% stacked column chart</b>. <span class=\"mono\">customers[cohort_month]</span> on X-axis, <b>Customers</b> on Y-axis, <span class=\"mono\">channels[channel]</span> in Legend.</li><li>Hover over the Paid Social part of the July column.</li></ol><p class=\"see\"><b>You should see:</b> Paid Social is about <b>41.6%</b> of the July cohort, up from about a fifth in January. A larger share of weaker customers pulls the blended retention down.</p>"}],
+check:{items:[
+{id:'cac',label:'CAC of Search, Jan–May (₹)',t:'num',ans:928,tol:1,hint:'Search spend ÷ Search signups in Jan–May.'},
+{id:'cm6',label:'6-month CM per customer, Referral (₹)',t:'num',ans:2244,tol:2,hint:'Cumulative to month_k 5, Jan–May cohorts.'},
+{id:'pb',label:'Payback month of Search',t:'num',ans:4,tol:0,hint:'First month the cumulative CM per customer reaches CAC; month 1 is the signup month.'},
+{id:'ps',label:'Does Paid Social pay back within six months?',t:'sel',opts:['Yes','No'],ans:'No',hint:'Paid Social 6-month CM per customer against its CAC.'},
+{id:'ratio',label:'Referral: 6-month CM divided by CAC',t:'num',ans:6.45,tol:0.05,hint:'2,244 ÷ 348.'},
+{id:'r2',label:'Retention two months after signup, Jan 2026 cohort (%), all channels',t:'num',ans:43.3,tol:0.1,hint:'month_k = 2 for cohort 2026-01-01.'},
+{id:'r7',label:'Same measure for the Jul 2026 cohort (%)',t:'num',ans:36.6,tol:0.1,hint:'month_k = 2 for cohort 2026-07-01.'},
+{id:'sh',label:'Paid Social share of the Jul 2026 cohort (%)',t:'num',ans:41.6,tol:0.1,hint:'Customers in Paid Social ÷ all customers in the Jul cohort.'}],
+reflect:[{id:'r1',title:'Channel decision.',prompt:'Write a recommendation on where to put the next ₹10 lakh, with the number that most supports it and the assumption that could break it.',min:40},{id:'r2',title:'Mix and retention.',prompt:'Explain in two or three sentences why blended retention fell while each channel held steady.',min:25}]},
+facilitator:`<h3>Suggested timing (100 minutes)</h3><table class="t"><tr><th>Step</th><th>Minutes</th><th>What to do</th></tr><tr><td>Learn</td><td class="n">10</td><td>Ask for the cheapest customer they ever acquired and what happened next.</td></tr><tr><td>Explore</td><td class="n">30</td><td>Predictions first. Run the allocator in pairs and compare best splits. Do Part C after a class vote on "which channel got worse?".</td></tr><tr><td>Build in Power BI</td><td class="n">45</td><td>Hardest build in the module. Allow pairs and offer the payback measure as a reveal.</td></tr><tr><td>Check and debrief</td><td class="n">15</td><td>Discuss what to do about Paid Social: cut, fix or measure by a longer window.</td></tr></table>
+<h3>Expected answers</h3><table class="t"><tr><th>Channel</th><th>CAC</th><th>6-month CM</th><th>Payback</th><th>CM ÷ CAC</th></tr><tr><td>Paid Social</td><td class="n">₹796</td><td class="n">₹597</td><td class="n">none</td><td class="n">0.75</td></tr><tr><td>Search</td><td class="n">₹928</td><td class="n">₹1,172</td><td class="n">month 4</td><td class="n">1.26</td></tr><tr><td>Referral</td><td class="n">₹348</td><td class="n">₹2,244</td><td class="n">month 1</td><td class="n">6.45</td></tr><tr><td>Corporate</td><td class="n">₹2,397</td><td class="n">₹5,328</td><td class="n">month 3</td><td class="n">2.22</td></tr></table><p>Blended +2 month retention: Jan 43.3% to Jul 36.6%. Early cohorts (Jan–Mar) average 47.5% and late cohorts (May–Jul) 41.1%, while Paid Social share rises from 20.8% to 37.3%. A mix-only prediction falls from 48.9% to 39.3%, so most of the fall is mix, not decay.</p>
+<h3>Talking points</h3><p>Payback month 1 for Referral and Organic reflects strong first-month ordering. The allocator treats CAC as constant, which is the most important weakness of the exercise: ask what happens to Referral CAC if you triple the referral bonus. For Paid Social, ask whether a cheaper but weaker customer could still be worth it as a feeder to Referral.</p>`,
+init:function(K){
+ var F,ORDER=['Paid Social','Search','Referral','Corporate'],COL={'Paid Social':'var(--bad)','Search':'var(--blue)','Referral':'var(--teal)','Corporate':'var(--ink)','Organic':'var(--mute)'},sel={'Paid Social':1,'Search':1,'Referral':1,'Corporate':1,'Organic':0},A={'Paid Social':250000,'Search':250000,'Referral':250000,'Corporate':250000};
+ var cm6=function(c){var a=F.econ[c].cum_cm_per_customer;return a[a.length-1]};
+ function econ(){
+  var tb=K.$('#et tbody');tb.innerHTML='';Object.keys(F.econ).forEach(function(c){var e=F.econ[c];tb.appendChild(K.el('tr','','<td><b>'+c+'</b></td><td class="n">'+e.customers_jan_may+'</td><td class="n">'+(e.cac?'₹'+K.fmt(Math.round(e.cac)):'₹0')+'</td><td class="n">₹'+K.fmt(Math.round(cm6(c)))+'</td><td class="n">'+(e.payback_month?'month '+e.payback_month:(e.cac?'none':'—'))+'</td><td class="n">'+(e.ltv_cac_6m?e.ltv_cac_6m.toFixed(2):'—')+'</td>'))});
+  var sx=K.$('#chSel');if(!sx.children.length)Object.keys(F.econ).forEach(function(c){var l=K.el('label','','<input type="checkbox" '+(sel[c]?'checked':'')+' style="accent-color:var(--teal)"> <span style="color:'+COL[c]+';font-weight:600">'+c+'</span>');l.querySelector('input').addEventListener('change',function(e){sel[c]=e.target.checked?1:0;cu()});sx.appendChild(l)});cu()}
+ function cu(){
+  var ser=[],cs=Object.keys(F.econ).filter(function(c){return sel[c]});
+  cs.forEach(function(c){ser.push({name:c,vals:F.econ[c].cum_cm_per_customer,color:COL[c],width:2.5,dots:true});if(F.econ[c].cac)ser.push({name:c+' CAC',vals:[1,2,3,4,5,6].map(function(){return F.econ[c].cac}),color:COL[c],dash:'4 4',width:1.5})});
+  if(!ser.length){K.$('#cu').textContent='Select at least one channel.';return}
+  K.lineChart(K.$('#cu'),{h:300,series:ser,ymin:0,fmt:function(v){return '₹'+K.fmt(v)},xlabels:['Month 1','Month 2','Month 3','Month 4','Month 5','Month 6'],xt:[0,1,2,3,4,5],xTitle:'Months since signup (month 1 = signup month)',label:'Cumulative contribution margin per customer by channel'})}
+ function alloc(){
+  var box=K.$('#alloc');box.innerHTML='';ORDER.forEach(function(c){var l=K.el('label','sl','<span class="row"><span>'+c+'</span><b id="av_'+c.replace(' ','')+'"></b></span><input type="range" min="0" max="1000000" step="50000" value="'+A[c]+'">');box.appendChild(l);l.querySelector('input').addEventListener('input',function(e){A[c]=+e.target.value;rb(c)})});
+  K.$('#alloc').appendChild(K.el('p','','<span id="tot" style="font-weight:600"></span>'));calc()}
+ function rb(){calc()}
+ function calc(){
+  var tot=0,n=0,cm=0,rows=[];ORDER.forEach(function(c){var b=A[c],cu=F.econ[c].cac?b/F.econ[c].cac:0,r=cu*cm6(c);tot+=b;n+=cu;cm+=r;K.$('#av_'+c.replace(' ','')).textContent='₹'+K.fmt(b);rows.push({label:c,v:b?r/b:0,text:b?(r/b).toFixed(2)+' ×':'–'})});
+  K.$('#tot').textContent='Allocated: ₹'+K.fmt(tot)+' of ₹10,00,000'+(tot>1000000?' (over budget)':'');K.$('#tot').style.color=tot>1000000?'var(--bad)':'var(--ink)';
+  K.$('#tN').textContent=K.fmt(Math.round(n));K.$('#tR').textContent='₹'+(cm/100000).toFixed(1)+' L';K.$('#tNet').textContent=(cm-tot>=0?'+':'−')+'₹'+(Math.abs(cm-tot)/100000).toFixed(1)+' L';K.$('#tNetS').textContent='over six months';
+  K.hbars(K.$('#ab'),rows,{max:7,lw:'130px'})}
+ function mix(){
+  var v=K.$('input[name=mv]:checked').value,M=F.mix,cohorts=M.cohorts;
+  if(v==='bl'){K.lineChart(K.$('#mc'),{h:280,series:[{name:'Blended',vals:M.actual,color:'var(--teal)',dots:true}],ymin:30,ymax:55,fmt:function(x){return x+'%'},xlabels:cohorts,xt:[0,1,2,3,4,5,6],xTitle:'Signup cohort',label:'Blended retention by cohort'});K.$('#mcN').textContent='Retention two months after signup falls from 43.3% for January to 36.6% for July. It looks like the product got worse.'}
+  else if(v==='ch'){var cs=Object.keys(F.channel_m2_by_cohort);K.lineChart(K.$('#mc'),{h:280,series:cs.map(function(c){return {name:c,vals:F.channel_m2_by_cohort[c],color:COL[c],width:2}}),ymin:10,ymax:90,fmt:function(x){return x+'%'},xlabels:cohorts,xt:[0,1,2,3,4,5,6],xTitle:'Signup cohort',label:'Retention by channel and cohort',legend:false});K.$('#mcN').textContent='Each channel is noisy but flat. Colours: Paid Social red, Search blue, Referral teal, Corporate black, Organic grey. No channel is trending down.'}
+  else{K.lineChart(K.$('#mc'),{h:280,series:[{name:'Actual blended',vals:M.actual,color:'var(--teal)',dots:true},{name:'Predicted by mix alone',vals:M.expected,color:'var(--hi)',dash:'5 4',width:2.5}],ymin:30,ymax:55,fmt:function(x){return x+'%'},xlabels:cohorts,xt:[0,1,2,3,4,5,6],xTitle:'Signup cohort',label:'Actual blended retention and the mix-only prediction',legend:true});K.$('#mcN').textContent='Dashed line: what blended retention would be if every channel kept its average retention and only the mix changed. Paid Social share rose from '+M.paid_social_share[0]+'% to '+M.paid_social_share[6]+'%. Most of the fall is explained by mix.'}}
+ K.$('#lock').addEventListener('click',function(){var p=K.$('input[name=pred]:checked');if(!p){K.$('#lockMsg').textContent='Choose one option first.';return}K.$$('input[name=pred]').forEach(function(i){i.disabled=true});this.disabled=true;
+  K.$('#lockMsg').textContent=p.value==='Referral'?'Right: Referral returns 6.45 times its cost.':'Actual: Referral, at 6.45 times its cost. Your pick returned '+F.econ[p.value].ltv_cac_6m.toFixed(2)+' times.';
+  ['econSec','allocSec','mixSec'].forEach(function(id){K.$('#'+id).hidden=false});econ();alloc();mix()});
+ K.$$('input[name=mv]').forEach(function(i){i.addEventListener('change',mix)});
+ var r1=K.$('#refl1'),sv=K.store.get('refl1');if(sv)r1.value=sv;r1.addEventListener('input',function(){K.store.set('refl1',r1.value)});
+ K.fetchJSON('facts.json').then(function(f){F=f}).catch(function(){K.$('#lockMsg').textContent='The data could not be loaded. Reload the page.'});
+}};
+</script>
+<script>window.__DATA={"facts.json":{"econ":{"Paid Social":{"customers_jan_may":247,"cac":795.6,"cum_cm_per_customer":[174.2,349.3,459.0,523.6,568.5,597.2],"payback_month":null,"retention_pct":[100.0,40.5,23.9,14.2,10.1,7.3],"ltv_cac_6m":0.75},"Search":{"customers_jan_may":196,"cac":927.8,"cum_cm_per_customer":[272.9,595.6,829.9,977.9,1101.2,1172.2],"payback_month":4,"retention_pct":[100.0,52.6,38.3,24.5,21.4,13.8],"ltv_cac_6m":1.26},"Referral":{"customers_jan_may":160,"cac":348.1,"cum_cm_per_customer":[452.3,993.8,1390.2,1745.4,2015.3,2244.2],"payback_month":1,"retention_pct":[100.0,62.5,47.5,41.9,33.8,28.7],"ltv_cac_6m":6.45},"Corporate":{"customers_jan_may":186,"cac":2396.6,"cum_cm_per_customer":[727.3,1791.1,2859.7,3711.9,4580.2,5327.6],"payback_month":3,"retention_pct":[100.0,74.2,73.1,60.2,57.5,50.0],"ltv_cac_6m":2.22},"Organic":{"customers_jan_may":175,"cac":0.0,"cum_cm_per_customer":[360.8,846.0,1227.6,1514.5,1702.2,1872.0],"payback_month":1,"retention_pct":[100.0,66.3,49.7,40.0,28.0,24.0],"ltv_cac_6m":null}},"blended_m2":[{"cohort":"2026-01","size":150,"m2_retention":43.3,"paid_social_share":15.3},{"cohort":"2026-02","size":171,"m2_retention":47.4,"paid_social_share":21.1},{"cohort":"2026-03","size":193,"m2_retention":50.8,"paid_social_share":24.9},{"cohort":"2026-04","size":214,"m2_retention":42.1,"paid_social_share":29.0},{"cohort":"2026-05","size":236,"m2_retention":41.9,"paid_social_share":33.1},{"cohort":"2026-06","size":257,"m2_retention":45.1,"paid_social_share":36.6},{"cohort":"2026-07","size":279,"m2_retention":36.6,"paid_social_share":41.6}],"channel_m2_by_cohort":{"Paid Social":[30.4,27.8,27.1,27.4,15.4,34.0,25.9],"Search":[30.0,32.4,51.3,36.4,38.8,34.5,28.3],"Referral":[40.0,54.8,51.5,45.5,45.5,75.8,54.8],"Corporate":[73.0,68.4,68.4,73.0,83.3,63.6,69.0],"Organic":[33.3,53.1,62.9,39.5,57.5,45.2,41.9]},"mix":{"cohorts":["Jan","Feb","Mar","Apr","May","Jun","Jul"],"actual":[43.3,47.4,50.8,42.1,41.9,45.1,36.6],"expected":[48.9,47.0,45.5,43.9,42.5,41.0,39.3],"paid_social_share":[15.3,21.1,24.9,29.0,33.1,36.6,41.6],"early_blended":47.5,"late_blended":41.1,"early_ps_share":20.8,"late_ps_share":37.3}}};</script>
+<script>/* KPI Lab shared runtime. A lesson page defines window.LESSON, then loads this file. */
+(function(){
+'use strict';
+var L=window.LESSON;
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var KEY='kpilab.l'+L.num+'.';
+var store={get:function(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+var pct=function(x,d){return (x*100).toFixed(d==null?2:d)+'%'};
+var fmt=function(n){return Number(n).toLocaleString('en-IN')};
+var NS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- chart helpers (SVG strings; every label is a value the chart reaches) ---------- */
+function scale(d0,d1,r0,r1){return function(v){return r0+(v-d0)/(d1-d0||1)*(r1-r0)}}
+function niceTicks(lo,hi,n){var span=hi-lo||1,step=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/step;step*=m>=5?5:m>=2?2:1;var t=[],s=Math.ceil(lo/step)*step;for(;s<=hi+1e-9;s+=step)t.push(+s.toFixed(10));return t}
+/* line chart: opts {w,h,series:[{name,vals,color,dash,width}],xlabels,ymin,ymax,fmt,markers:[{i,label,color}],xt:[idx..],band:[lo,hi]} */
+function lineChart(el,o){
+  var w=o.w||720,h=o.h||300,m={l:46,r:12,t:12,b:o.xTitle?44:28},n=o.series[0].vals.length;
+  var all=[].concat.apply([],o.series.map(function(s){return s.vals.filter(function(v){return v!=null})}));
+  var lo=o.ymin!=null?o.ymin:Math.min.apply(null,all),hi=o.ymax!=null?o.ymax:Math.max.apply(null,all);
+  var x=scale(0,n-1,m.l,w-m.r),y=scale(lo,hi,h-m.b,m.t),f=o.fmt||function(v){return v};
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Line chart')+'">';
+  niceTicks(lo,hi,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+f(t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/>';
+  if(o.band)s+='<rect x="'+m.l+'" y="'+y(o.band[1])+'" width="'+(w-m.l-m.r)+'" height="'+(y(o.band[0])-y(o.band[1]))+'" fill="var(--teal-soft)" opacity=".7"/>';
+  (o.xt||[]).forEach(function(i){s+='<text x="'+x(i)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+esc(o.xlabels[i])+'</text>'});
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  o.series.forEach(function(se){
+    var d='',pen=false;se.vals.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
+    s+='<path d="'+d+'" fill="none" stroke="'+(se.color||'var(--teal)')+'" stroke-width="'+(se.width||2)+'"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+' stroke-linejoin="round"/>';
+    if(se.dots)se.vals.forEach(function(v,i){if(v!=null)s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(se.dotR||3)+'" fill="'+(se.dotColor&&se.dotColor[i]||se.color||'var(--teal)')+'"/>'});
+  });
+  (o.markers||[]).forEach(function(mk){s+='<circle cx="'+x(mk.i)+'" cy="'+y(mk.v)+'" r="5" fill="'+(mk.color||'var(--bad)')+'" stroke="var(--card)" stroke-width="2"/>'+(mk.label?'<text x="'+x(mk.i)+'" y="'+(y(mk.v)-9)+'" text-anchor="middle" style="fill:var(--ink);font-weight:600">'+esc(mk.label)+'</text>':'')});
+  if(o.legend)o.series.forEach(function(se,i){s+='<g transform="translate('+(m.l+8+i*150)+',10)"><line x1="0" x2="18" y1="0" y2="0" stroke="'+(se.color||'var(--teal)')+'" stroke-width="3"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+'/><text x="24" y="4">'+esc(se.name)+'</text></g>'});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+/* scatter: opts {pts:[{x,y,label,color,big}],xmin,xmax,ymin,ymax,xfmt,yfmt,xTitle,yTitle} */
+function scatter(el,o){
+  var w=o.w||720,h=o.h||340,m={l:56,r:16,t:14,b:44};
+  var x=scale(o.xmin,o.xmax,m.l,w-m.r),y=scale(o.ymin,o.ymax,h-m.b,m.t);
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Scatter chart')+'">';
+  niceTicks(o.ymin,o.ymax,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+(o.yfmt?o.yfmt(t):t)+'</text>'});
+  niceTicks(o.xmin,o.xmax,6).forEach(function(t){s+='<text x="'+x(t)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+(o.xfmt?o.xfmt(t):t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/><line class="ax" x1="'+m.l+'" x2="'+m.l+'" y1="'+m.t+'" y2="'+(h-m.b)+'"/>';
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  if(o.yTitle)s+='<text transform="translate(12,'+((m.t+h-m.b)/2)+') rotate(-90)" text-anchor="middle">'+esc(o.yTitle)+'</text>';
+  (o.lines||[]).forEach(function(l){s+='<line x1="'+x(l.x1)+'" x2="'+x(l.x2)+'" y1="'+y(l.y1)+'" y2="'+y(l.y2)+'" stroke="'+(l.color||'var(--mute)')+'" stroke-dasharray="4 4"/>'});
+  o.pts.forEach(function(p){s+='<circle cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="'+(p.big?7:5)+'" fill="'+(p.color||'var(--teal)')+'" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"><title>'+esc(p.label||'')+'</title></circle>'+(p.label&&p.show?'<text x="'+(x(p.x)+9)+'" y="'+(y(p.y)+4)+'" style="fill:var(--ink);font-weight:600">'+esc(p.label)+'</text>':'')});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+function hbars(el,rows,o){ // rows:[{label,v,text,color}]
+  o=o||{};var mx=o.max||Math.max.apply(null,rows.map(function(r){return Math.abs(r.v)}))||1,h='';
+  rows.forEach(function(r){h+='<div class="bar2" style="grid-template-columns:'+(o.lw||'170px')+' minmax(0,1fr) 78px"><span>'+esc(r.label)+'</span><div class="tr"><div class="fl'+(r.cls?' '+r.cls:'')+'" style="width:'+(Math.abs(r.v)/mx*100)+'%"></div></div><span class="v">'+esc(r.text!=null?r.text:r.v)+'</span></div>'});
+  el.innerHTML=h;
+}
+function csvParse(t){var L=t.trim().split(/\r?\n/),h=L[0].split(','),o=[];for(var i=1;i<L.length;i++){var c=L[i].split(','),r={};h.forEach(function(k,j){r[k]=c[j]});o.push(r)}return o}
+function fetchJSON(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.json()})}
+function fetchText(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.text()})}
+
+/* ---------- page skeleton ---------- */
+var TABS=[['learn','Learn'],['explore','Explore'],['build','Build in Power BI'],['check','Check and reflect']];
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+document.title=L.title;
+var top=el('header','top','<div class="eyebrow">'+L.kicker+'</div><h1>'+L.h1+'</h1><p class="lead">'+L.lead+'</p>');
+var nav=el('nav','steps');nav.setAttribute('role','tablist');
+TABS.forEach(function(t,i){var b=el('button','', '<span class="n">Step '+(i+1)+'</span><span class="t">'+t[1]+'</span>');b.id='tab-'+t[0];b.setAttribute('role','tab');b.dataset.tab=t[0];nav.appendChild(b)});
+top.appendChild(nav);document.body.appendChild(top);
+var main=el('main');document.body.appendChild(main);
+function go(label,to){return '<p style="margin-top:22px"><button class="next" data-go="'+to+'">'+label+'</button></p>'}
+var GETREADY="<div class=\"sec\"><span class=\"kicker\">Before you start</span><h2>Set up Power BI first (5 minutes)</h2>\n<details open><summary><b>A. Get ready</b></summary>\n<ol>\n<li><b>Install Power BI Desktop.</b> It is free. It runs only on Windows. Open the Microsoft Store, search for \"Power BI Desktop\" and click Install. On a Mac, use a Windows PC or a lab computer.</li>\n<li><b>Save the data files.</b> Click the Save buttons above (or take them from the lesson folder in the offline zip). Put them together in one new folder, for example <span class=\"mono\">Documents\\KPI_Lab</span>.</li>\n<li><b>Open Power BI Desktop.</b> Close the welcome screen. You will see a blank report page.</li>\n<li><b>Save your work now.</b> File → Save as → name it, for example <span class=\"mono\">Lesson_YourName.pbix</span>. Press Ctrl+S often.</li></ol></details>\n<details><summary><b>B. The clicks you will use again and again</b></summary>\n<ul>\n<li><b>Load a CSV file:</b> Home → Get data → Text/CSV → choose the file → Open → click <b>Transform Data</b>.</li>\n<li><b>Change a column type:</b> in the Power Query window, click the small icon at the left of the column name (it shows ABC or 123) and pick the type.</li>\n<li><b>Finish loading:</b> Home → <b>Close &amp; Apply</b>. The window closes and your tables appear in the Data pane on the right.</li>\n<li><b>New measure:</b> right-click the table in the Data pane → <b>New measure</b> → paste the formula in the bar at the top → Enter.</li>\n<li><b>New column:</b> click the table in the Data pane → <b>Table tools</b> → <b>New column</b> → paste → Enter.</li>\n<li><b>Format a measure:</b> click it in the Data pane → <b>Measure tools</b> → choose the format (for example Percentage) and the decimal places.</li>\n<li><b>Add a chart:</b> click an empty spot on the report page → click an icon in the <b>Visualizations</b> pane → drag fields from the Data pane into the boxes (Axis, Values and so on).</li>\n<li><b>Something went wrong?</b> Press Ctrl+Z. Check that table and column names are spelled exactly as in the formula. A red wavy line in the formula bar means a typo.</li></ul></details></div>";
+var panels={learn:L.learn+go('Now break it yourself →','explore'),explore:L.explore+go('Build it in Power BI →','build'),build:buildHTML()+go('Check my numbers →','check'),check:''};
+TABS.forEach(function(t){var s=el('section','panel',panels[t[0]]||'');s.id=t[0];s.setAttribute('role','tabpanel');s.hidden=true;main.appendChild(s)});
+var fac=el('section','panel','<div class="sec fac"><span class="kicker">Facilitator view</span><h2>Run sheet and answers</h2><p>This view is not linked from the lesson tabs, but anyone who knows the address can open it. For a graded run, share a copy without it.</p>'+L.facilitator+'<h3>Verify a completion code</h3><div class="name"><label for="vName">Student name</label><input type="text" id="vName"></div><div class="name" style="margin-top:8px"><label for="vCode">Code</label><input type="text" id="vCode"></div><p><button class="ghost" id="vGo">Verify</button> <span id="vOut" class="res"></span></p></div>');
+fac.id='facilitator';fac.hidden=true;main.appendChild(fac);
+document.body.appendChild(el('footer','','All data in this lesson is synthetic and describes fictional companies. <a href="#facilitator">Facilitator view</a>'));
+
+function buildHTML(){
+  var h='<div class="sec"><span class="kicker">Power BI Desktop · about 40 minutes</span><h2>'+L.buildTitle+'</h2><p>'+L.buildIntro+'</p><div class="dl" id="dl"></div><p id="dlMsg" style="color:var(--mute)"></p></div>'+GETREADY;
+  L.build.forEach(function(s,i){
+    h+='<div class="step"><div class="k">'+(i+1)+'</div><div><h3>'+s.h+'</h3>'+s.body;
+    (s.code||[]).forEach(function(c,j){var id='code'+i+'_'+j;h+='<div class="code"><button data-copy="'+id+'">Copy</button><pre id="'+id+'">'+esc(c)+'</pre></div>'});
+    h+='</div></div>';
+  });
+  return h;
+}
+
+/* ---------- tabs ---------- */
+var ALL=['learn','explore','build','check','facilitator'];
+function show(){var h=(location.hash||'').slice(1);if(ALL.indexOf(h)<0)h='learn';
+  ALL.forEach(function(t){var p=$('#'+t);if(p)p.hidden=(t!==h);var b=$('#tab-'+t);if(b)b.setAttribute('aria-selected',t===h?'true':'false')});
+  if(h!=='facilitator')window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+$$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.tab})});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go})});
+
+/* ---------- copy + downloads ---------- */
+$$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var t=$('#'+b.dataset.copy).textContent,ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+  try{navigator.clipboard.writeText(t).then(ok,function(){selectNode(b.dataset.copy)})}catch(e){selectNode(b.dataset.copy)}})});
+function selectNode(id){var r=document.createRange();r.selectNodeContents($('#'+id));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+if(!(window.claude&&claude.use)&&(L.files||[]).length){L.files.forEach(function(f){var a=el('a','next','Save '+f.label);a.href=f.file;a.setAttribute('download',f.file);a.style.textDecoration='none';a.style.display='inline-block';a.style.marginRight='8px';$('#dl').appendChild(a)});$('#dlMsg').textContent='These files are also in this lesson folder.'}
+if(window.claude&&claude.use&&(L.files||[]).length){claude.use('downloads').then(function(dl){
+  if(!dl){$('#dlMsg').textContent='File downloads are not available in this view. Your faculty will share the data files.';return}
+  L.files.forEach(function(f){var b=el('button','next','Save '+f.label);b.addEventListener('click',function(){
+    fetchText(f.file).then(function(t){return dl.save({filename:f.file,data:t})}).then(function(){$('#dlMsg').textContent='Saved '+f.file+'.'}).catch(function(e){$('#dlMsg').textContent=(e&&e.code==='declined')?'Save cancelled.':'Could not save '+f.file+'. Ask your faculty for the file.'})});$('#dl').appendChild(b)});
+}).catch(function(){})}
+
+/* ---------- check ---------- */
+var C=L.check,frm=el('div','sec');
+frm.innerHTML='<span class="kicker">Enter what your Power BI report shows</span><h2>Do your numbers match the data?</h2><p>'+(C.intro||'Percentages to two decimals, for example 1.12. A wrong answer gets a hint, not the answer.')+'</p><div class="name"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" placeholder="Used only to create your completion code"></div><div class="frm" id="frm" style="margin-top:16px"></div>';
+$('#check').appendChild(frm);
+C.items.forEach(function(it){
+  var d=el('div','frow'),l=el('label','',esc(it.label));l.htmlFor='f_'+it.id;d.appendChild(l);
+  if(it.t==='num'){var i=el('input');i.type='text';i.inputMode='decimal';i.id='f_'+it.id;d.appendChild(i)}
+  else if(it.t==='sel'){var s=el('select');s.id='f_'+it.id;s.innerHTML='<option value="">Choose…</option>'+it.opts.map(function(o){return '<option>'+esc(o)+'</option>'}).join('');d.appendChild(s)}
+  else{var w=el('div','pick');w.id='f_'+it.id;it.opts.forEach(function(o){var lb=el('label'),cb=el('input');cb.type='checkbox';cb.value=o;lb.appendChild(cb);lb.appendChild(document.createTextNode(o));w.appendChild(lb)});d.appendChild(w)}
+  d.appendChild(el('div','res')).id='res_'+it.id;var h=el('div','hint');h.id='hint_'+it.id;h.hidden=true;d.appendChild(h);$('#frm').appendChild(d);
+  var sv=store.get('f_'+it.id);if(sv&&it.t!=='multi')$('#f_'+it.id).value=sv;
+});
+var rf=el('div','sec');rf.innerHTML='<span class="kicker">Reflect in your own words</span><h2>Write what needs judgement</h2>'+C.reflect.map(function(r){return '<p style="margin-top:14px"><b>'+esc(r.title)+'</b> '+esc(r.prompt)+'</p><textarea id="'+r.id+'" placeholder="At least '+r.min+' words."></textarea>'}).join('')+'<p style="margin-top:14px"><button class="next" id="doCheck">Check everything</button></p><div class="card" id="outcome" hidden><div class="score"><div class="big" id="scoreN"></div><div id="scoreT"></div></div><div id="codeWrap" hidden style="margin-top:14px"><span class="kicker">Your completion code</span><div class="codebox" id="code"></div><p style="color:var(--mute)">Send this code and your name to your faculty. <button class="ghost" id="copySummary">Copy my summary</button> <span id="copyMsg"></span></p></div></div>';
+$('#check').appendChild(rf);
+C.reflect.forEach(function(r){var e=$('#'+r.id),v=store.get(r.id);if(v)e.value=v;e.addEventListener('input',function(){store.set(r.id,e.value)})});
+var who=$('#who'),wv=store.get('who');if(wv)who.value=wv;who.addEventListener('input',function(){store.set('who',who.value)});
+function val(it){var e=$('#f_'+it.id);if(it.t==='num'){var v=parseFloat(String(e.value).replace(/[,%₹\s]/g,''));return isNaN(v)?null:v}if(it.t==='sel')return e.value||null;return $$('input:checked',e).map(function(c){return c.value}).sort()}
+function words(s){return (s.trim().match(/\S+/g)||[]).length}
+function hash(name,score){var s=name.trim().toLowerCase()+'|L'+L.num+'|'+score,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().slice(-5).padStart(5,'0')}
+var lastSummary='',N=C.items.length;
+$('#doCheck').addEventListener('click',function(){
+  var ok=0,lines=[];
+  C.items.forEach(function(it){var v=val(it),good=false;
+    if(it.t==='num')good=v!==null&&Math.abs(v-it.ans)<=(it.tol||0)+1e-9;else if(it.t==='sel')good=v===it.ans;else good=v.length===it.ans.length&&v.every(function(x,i){return x===it.ans.slice().sort()[i]});
+    if(it.t!=='multi')store.set('f_'+it.id,String(v==null?'':v));
+    var empty=v===null||(Array.isArray(v)&&!v.length),r=$('#res_'+it.id),h=$('#hint_'+it.id);
+    r.textContent=good?'✓ correct':empty?'enter a value':'✗ not yet';r.className='res '+(good?'ok':'no');h.hidden=good||empty;h.textContent=it.hint;
+    if(good)ok++;lines.push(it.label+': '+(Array.isArray(v)?v.join(', '):v)+(good?' ✓':' ✗'))});
+  var rOk=C.reflect.every(function(r){return words($('#'+r.id).value)>=r.min}),name=who.value.trim(),msg=[];
+  if(ok<N)msg.push((N-ok)+' number'+(N-ok>1?'s':'')+' to fix.');
+  C.reflect.forEach(function(r){if(words($('#'+r.id).value)<r.min)msg.push(r.title+' needs at least '+r.min+' words.')});if(!name)msg.push('Add your name.');
+  $('#outcome').hidden=false;$('#scoreN').textContent=ok+'/'+N;$('#scoreT').textContent=msg.length?msg.join(' '):'All checks passed.';
+  var done=ok===N&&rOk&&!!name;$('#codeWrap').hidden=!done;
+  if(done){var code=hash(name,N+'of'+N);$('#code').textContent=code;lastSummary='Lesson '+L.num+' · '+name+' · '+N+'/'+N+' · code '+code+'\n'+lines.join('\n')+'\n\n'+C.reflect.map(function(r){return r.title+': '+$('#'+r.id).value}).join('\n');store.set('done','1');$('#tab-check').classList.add('done')}
+  $('#outcome').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('#copySummary').addEventListener('click',function(){try{navigator.clipboard.writeText(lastSummary).then(function(){$('#copyMsg').textContent='Copied.'},function(){$('#copyMsg').textContent='Copy failed. Select the code by hand.'})}catch(e){$('#copyMsg').textContent='Copy failed. Select the code by hand.'}});
+if(store.get('done'))$('#tab-check').classList.add('done');
+$('#vGo').addEventListener('click',function(){var n=$('#vName').value,c=$('#vCode').value.trim().toUpperCase(),o=$('#vOut');if(!n||!c){o.textContent='Enter both.';o.className='res no';return}var g=hash(n,N+'of'+N)===c;o.textContent=g?'✓ valid':'✗ does not match';o.className='res '+(g?'ok':'no')});
+
+show();
+window.KL={$:$,$$:$$,store:store,pct:pct,fmt:fmt,esc:esc,lineChart:lineChart,scatter:scatter,hbars:hbars,csvParse:csvParse,fetchJSON:fetchJSON,fetchText:fetchText,el:el,niceTicks:niceTicks};
+if(L.init)L.init(window.KL);
+})();
+</script>
+</body>
+</html>

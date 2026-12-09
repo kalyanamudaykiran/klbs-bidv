@@ -1,0 +1,19 @@
+operator_id,supervisor,shift,tenure_months
+O01,Asha Rao,Morning,49
+O02,Asha Rao,Morning,40
+O03,Asha Rao,Evening,28
+O04,Asha Rao,Evening,21
+O05,Asha Rao,Night,55
+O06,Asha Rao,Night,30
+O07,Ravi Teja,Morning,55
+O08,Ravi Teja,Morning,3
+O09,Ravi Teja,Evening,44
+O10,Ravi Teja,Evening,28
+O11,Ravi Teja,Night,37
+O12,Ravi Teja,Night,29
+O13,Meena Kumari,Morning,25
+O14,Meena Kumari,Morning,32
+O15,Meena Kumari,Evening,55
+O16,Meena Kumari,Evening,42
+O17,Meena Kumari,Night,30
+O18,Meena Kumari,Night,49

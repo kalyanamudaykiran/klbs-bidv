@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grow the Tree</title>
+<meta name="claude:search" content="An interactive lesson on KPI driver trees. Learners pull six levers on an online retailer's contribution margin model, see a live margin waterfall and a lever ranking, switch on realistic side effects, assign owners to each driver, then rebuild the tree on a lunch-subscription dataset in Power BI and check their numbers.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/* KPI Lab shared styles. Idea: a warehouse pick-ticket: mono numerals on paper, safety-yellow for what changed, teal for what holds. */
+:root{--paper:#f4f5f0;--card:#ffffff;--ink:#14201b;--mute:#5d6b64;--line:#d9ddd3;--teal:#0d7a68;--teal-soft:#dff0ea;--hi:#ffd23f;--hi-soft:#fff2bd;--bad:#c8431f;--bad-soft:#fbe3da;--good:#1f8a4c;--blue:#2f5fa8;
+--disp:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111815;--card:#1a2420;--ink:#e9eee9;--mute:#9aa9a1;--line:#2c3a34;--teal:#3fc2a8;--teal-soft:#16332c;--hi:#ffd23f;--hi-soft:#3d3511;--bad:#ff7a55;--bad-soft:#3a1d14;--good:#52c97f;--blue:#7fa8ee;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);text-wrap:balance;line-height:1.1;margin:0}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top{max-width:1100px;margin:0 auto;padding:28px 16px 0}
+.eyebrow{font:600 12px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.top h1{font-size:clamp(34px,6vw,58px);font-weight:800;margin:10px 0 12px;letter-spacing:-.02em}
+.top h1 mark{background:linear-gradient(transparent 58%,var(--hi) 58%);color:inherit;padding:0 .08em}
+.lead{max-width:62ch;color:var(--mute);font-size:18px;margin:0 0 22px}
+.steps{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto;scrollbar-width:thin}
+.steps button{flex:1 0 auto;min-width:0;background:none;border:0;border-bottom:5px solid transparent;margin-bottom:-2px;padding:12px 18px 10px;text-align:left;cursor:pointer;color:var(--mute)}
+.steps .n{display:block;font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.steps .t{display:block;font:700 18px/1.2 var(--disp);color:inherit;margin-top:4px}
+.steps button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--hi)}
+.steps button:hover{color:var(--ink)}
+.steps .done::after{content:" ✓";color:var(--good)}
+main{max-width:1100px;margin:0 auto;padding:28px 16px 64px}
+.panel[hidden]{display:none}
+.sec{margin:0 0 44px}
+.sec>h2{font-size:clamp(24px,3.4vw,34px);margin-bottom:8px}
+.sec>p{max-width:68ch;margin:0 0 14px}
+.kicker{font:600 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.note{border-left:4px solid var(--hi);background:var(--hi-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;max-width:68ch}
+.next{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:8px;padding:12px 18px;font-weight:600;cursor:pointer}
+.next:hover{background:var(--teal);color:#fff}.next:disabled{opacity:.5;cursor:default}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--ink)}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--ink);border-radius:8px;overflow:hidden;margin:4px 0 10px}
+.seg button{background:none;border:0;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.big{font:700 40px/1 var(--mono);letter-spacing:-.02em}
+.bar2{display:grid;grid-template-columns:160px minmax(0,1fr) 80px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar2 .tr{background:var(--line);height:20px;border-radius:4px;overflow:hidden}
+.bar2 .fl{height:100%;background:var(--teal);transition:width .35s}.bar2 .fl.alt{background:var(--hi)}.bar2 .fl.bad{background:var(--bad)}
+.bar2 .v{font:600 15px var(--mono);text-align:right}
+@media (max-width:560px){.bar2{grid-template-columns:100px minmax(0,1fr) 64px}}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+@media (max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .l{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.tile .v{font:700 28px/1.2 var(--mono);margin-top:6px}.tile .s{color:var(--mute);font-size:13px}
+.lab{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.lab{grid-template-columns:minmax(0,1fr)}}
+.ctl{position:sticky;top:8px}@media (max-width:900px){.ctl{position:static}}
+.ctl fieldset{border:0;padding:0;margin:0 0 16px}
+.ctl legend{font:600 12px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px;padding:0}
+.ctl label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}.ctl label.sl{display:block}
+.ctl input[type=radio],.ctl input[type=checkbox]{accent-color:var(--teal);margin-top:5px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.sl{display:block;margin:10px 0}.sl .row{display:flex;justify-content:space-between;gap:8px;font-size:14px}.sl .row b{font:600 14px var(--mono)}
+.pred label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--card);cursor:pointer}
+.pred input{margin-top:4px;accent-color:var(--teal)}
+textarea{width:100%;min-height:92px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);resize:vertical}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t th{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+table.t td.n,table.t th.n{font-family:var(--mono);text-align:right}
+table.t tr.hl td{background:var(--hi-soft)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;margin:0 0 26px}
+.step .k{font:800 28px/1 var(--mono);color:var(--teal)}.step h3{font-size:22px;margin-bottom:6px}
+.code{position:relative;background:var(--ink);color:var(--paper);border-radius:8px;padding:42px 14px 14px;margin:10px 0;overflow-x:auto}
+.code pre{margin:0;font:13px/1.55 var(--mono);white-space:pre}
+.code button{position:absolute;top:8px;right:8px;background:var(--hi);color:#14201b;border:0;border-radius:6px;padding:4px 10px;font:600 12px var(--mono);cursor:pointer}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.tag{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;background:var(--teal-soft);color:var(--teal);border-radius:4px;padding:4px 7px}
+.frm{display:grid;gap:12px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+@media (max-width:700px){.frow{grid-template-columns:minmax(0,1fr)}}
+.frow input[type=text],.frow select,.name input{width:100%;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper)}
+.res{font:600 13px var(--mono)}.res.ok{color:var(--good)}.res.no{color:var(--bad)}
+.hint{grid-column:1/-1;color:var(--bad);font-size:14px}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--paper);cursor:pointer}
+.pick input{accent-color:var(--teal)}
+.score{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.codebox{font:700 34px/1 var(--mono);letter-spacing:.1em;background:var(--hi);color:#14201b;padding:10px 16px;border-radius:8px;display:inline-block}
+.name{max-width:360px}.name label{display:block;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.fac h3{font-size:20px;margin:18px 0 6px}
+.chart{width:100%;height:auto;display:block}
+.chart text{font:11px var(--mono);fill:var(--mute)}
+.chart .ax{stroke:var(--line)}.chart .gl{stroke:var(--line);stroke-dasharray:2 3}
+footer{max-width:1100px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}footer a{color:inherit}
+
+.see{background:var(--teal-soft);border-radius:8px;padding:8px 12px;margin:10px 0}.tip{color:var(--mute)}.step ol,.step ul,.sec ol,.sec ul{padding-left:22px}.step li{margin:6px 0}details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}summary{cursor:pointer}
+</style>
+</head>
+<body>
+<script>
+window.LESSON={
+num:4,title:'Grow the Tree',
+kicker:'Lesson 4 · KPI trees',
+h1:'One margin, <mark>many owners</mark>',
+lead:'Profit is the top of the tree. Underneath are orders, price, costs and marketing, each with an owner. Pull each lever and see what happens.',
+learn:`
+<div class="note"><b>In one line.</b> A KPI tree splits one big number into smaller parts, so every part has an owner.</div>
+<div class="sec"><span class="kicker">1 · The idea</span><h2>Break profit into parts</h2>
+<p>Think of your family's monthly money. Savings = income − rent − food − fees. Each part has someone looking after it. A KPI tree does the same for a business.</p>
+<p>The top number here is <b>contribution margin</b>. Say it simply: <b>money left from sales after the costs of each order</b> (goods, delivery, payment fees and marketing).</p>
+<div class="card" style="overflow-x:auto"><div id="staticTree"></div></div>
+<p style="margin-top:10px">Read it from left to right: sales minus costs gives the margin. All the pieces must add up to the top number.</p></div>
+<div class="sec"><span class="kicker">2 · Three simple rules</span><h2>What makes a good tree</h2>
+<div class="grid3">
+<div class="card"><span class="kicker">Rule 1</span><h3>Pieces add up</h3><p>If the small numbers do not add up to the big one, something is missing.</p></div>
+<div class="card"><span class="kicker">Rule 2</span><h3>One owner each</h3><p>Every small number has one person's name. If nobody owns it, nobody improves it.</p></div>
+<div class="card"><span class="kicker">Rule 3</span><h3>Pieces affect each other</h3><p>Bigger discounts may bring more orders, but less profit on each one.</p></div></div></div>
+<div class="sec"><span class="kicker">3 · Using it</span><h2>When profit falls, find which piece moved</h2>
+<p>A kirana owner sells more this month but earns less. He checks one by one: Did I buy at a higher price? Did I give more discount? Did delivery cost more? The tree is the same idea, written down.</p></div>
+`,
+explore:`
+<div class="sec"><span class="kicker">Predict first</span><h2>Which single lever adds the most margin?</h2>
+<p>Each lever is a realistic one-step move. Pick the one you expect to win.</p>
+<div class="pred" id="pred"><label><input type="radio" name="pred" value="conv"> Conversion rate +0.25 points (2.50% to 2.75%)</label><label><input type="radio" name="pred" value="aov"> Average order value +5%</label><label><input type="radio" name="pred" value="ret"> Return rate −2 points</label><label><input type="radio" name="pred" value="mkt"> Marketing spend −10%</label><label><input type="radio" name="pred" value="cogs"> Cost of goods −1 point</label><label><input type="radio" name="pred" value="disc"> Discount −1 point</label></div>
+<p><button class="next" id="lock">Lock my prediction</button> <span id="lockMsg" style="margin-left:10px;color:var(--mute)"></span></p></div>
+<div class="sec" id="revSec" hidden><span class="kicker">What each lever does alone</span><h2 id="revHead">Ranking</h2>
+<div class="card" style="overflow-x:auto"><table class="t" id="rk"><thead><tr><th>Lever</th><th class="n">Margin change, other drivers fixed</th><th class="n">With side effects</th></tr></thead><tbody></tbody></table></div>
+<p style="color:var(--mute);margin-top:8px">Side effects are assumptions, not facts: fewer discounts lower conversion, less marketing lowers sessions, a higher basket price lowers conversion, and a stricter return policy slightly lowers conversion.</p></div>
+<div class="sec"><span class="kicker">Playground</span><h2>Build your own plan</h2>
+<div class="lab"><div class="card ctl" id="ctl"></div>
+<div><div class="tiles"><div class="tile"><div class="l">Contribution margin</div><div class="v" id="tCM">–</div><div class="s" id="tCMs"></div></div><div class="tile"><div class="l">Change vs baseline</div><div class="v" id="tD">–</div><div class="s" id="tDs"></div></div><div class="tile"><div class="l">CM % of net revenue</div><div class="v" id="tP">–</div><div class="s">baseline 21.05%</div></div></div>
+<div class="card"><span class="kicker">Where each rupee of net revenue goes</span><div id="wf"></div></div>
+<label style="display:flex;gap:8px;margin-top:12px;cursor:pointer"><input type="checkbox" id="side" style="accent-color:var(--teal)"> Include side effects</label></div></div></div>
+<div class="sec"><span class="kicker">Ownership</span><h2>Give every leaf one owner</h2>
+<p>Pick the team that can act on each driver.</p><div class="card" id="own"></div><p id="ownScore" style="font-weight:600;margin-top:10px"></p></div>
+<div class="sec"><span class="kicker">Reflect</span><h2>Which lever would you actually pull, and what would you watch?</h2><textarea id="refl1" placeholder="Name your lever and the counter-metric you would watch beside it."></textarea></div>`,
+buildTitle:'Build the tree on a real-looking dataset',
+buildIntro:"Switch to Guild Lunch, a fictional lunch-subscription startup with 1,800 customers and 37,612 orders. You will build the tree measures and check that the pieces multiply back to the whole.",
+files:[{file:'customers.csv',label:'customers.csv (1,800 rows)'},{file:'orders.csv',label:'orders.csv (37,612 rows)'}],
+build:[{"h": "Load both files", "body": "<ol><li>Home → <b>Get data</b> → <b>Text/CSV</b> → choose <span class=\"mono\">customers.csv</span> → <b>Open</b> → <b>Transform Data</b>.</li><li>In Power Query: <b>New Source</b> → <b>Text/CSV</b> → <span class=\"mono\">orders.csv</span> → <b>OK</b>.</li><li>In <b>customers</b>, set <span class=\"mono\">signup_date</span> and <span class=\"mono\">cohort_month</span> to <b>Date</b>.</li><li>In <b>orders</b>, set <span class=\"mono\">order_date</span> to <b>Date</b>, <span class=\"mono\">items</span> to Whole Number, and <span class=\"mono\">gross_value</span>, <span class=\"mono\">discount</span>, <span class=\"mono\">net_revenue</span>, <span class=\"mono\">food_cost</span>, <span class=\"mono\">delivery_cost</span>, <span class=\"mono\">contribution_margin</span> to <b>Decimal Number</b>.</li><li>Home → <b>Close &amp; Apply</b>.</li></ol><p class=\"see\"><b>You should see:</b> customers has 1,800 rows. orders has 37,612 rows (check the row count in Data view).</p>"}, {"h": "Connect the tables", "body": "<ol><li>Click <b>Model view</b> (third icon on the left).</li><li>Drag <span class=\"mono\">customer_id</span> from <b>customers</b> and drop it on <span class=\"mono\">customer_id</span> in <b>orders</b>.</li><li>Double-click the line. It should say <b>One to many (1:*)</b> with cross filter direction <b>Single</b>. Click OK.</li></ol><p class=\"see\"><b>You should see:</b> A line with <b>1</b> at customers and <b>*</b> at orders.</p>"}, {"h": "Add a month column", "body": "<ol><li>In the Data pane click the table <b>orders</b>.</li><li><b>Table tools</b> → <b>New column</b>. Paste the formula and press Enter.</li></ol><p class=\"see\"><b>You should see:</b> Data view shows order_month as the first day of each month, for example 2026-08-01.</p>", "code": ["order_month = DATE ( YEAR ( orders[order_date] ), MONTH ( orders[order_date] ), 1 )"]}, {"h": "Write the tree measures", "body": "<p>Create the measures <b>one at a time</b>. Power BI accepts only one measure per box.</p><ol><li>Right-click the table <b>orders</b> → <b>New measure</b>. Paste the first formula, press Enter.</li><li>Repeat for each formula below.</li><li>Format CM as a <b>Whole number</b> with thousands separator (Measure tools → Format → Whole number, then click the comma button). Set Orders per Active Customer and CM per Order to 2 decimal places.</li></ol><p><b>Contribution margin (CM)</b> is the money left from sales after the costs of each order. <b>Active customers</b> here means customers who placed at least one order.</p><p class=\"see\"><b>You should see:</b> Put each in a Card: Orders 37,612; CM 3,423,958; Active Customers 1,800; Orders per Active Customer 20.90; CM per Order 91.03; Tree Check 0.</p>", "code": ["CM = SUM ( orders[contribution_margin] )", "Orders = COUNTROWS ( orders )", "Active Customers = DISTINCTCOUNT ( orders[customer_id] )", "Orders per Active Customer = DIVIDE ( [Orders], [Active Customers] )", "CM per Order = DIVIDE ( [CM], [Orders] )", "Tree Check = ROUND ( [Active Customers] * [Orders per Active Customer] * [CM per Order] - [CM], 2 )"]}, {"h": "Prove it reconciles", "body": "<ol><li>Add a <b>Slicer</b> (click the Slicer icon). Drag <span class=\"mono\">customers[channel]</span> into it.</li><li>Click each channel in turn. Watch the <b>Tree Check</b> card.</li><li>Add a second slicer with <span class=\"mono\">orders[order_month]</span> and try a month.</li></ol><p class=\"see\"><b>You should see:</b> Tree Check stays <b>0</b> in every case. If it is not zero, one measure is counting a different set of customers or orders.</p>"}, {"h": "Draw the tree", "body": "<ol><li>Click an empty spot. In Visualizations, click the <b>Decomposition tree</b> icon.</li><li>Drag <b>CM</b> into <b>Analyze</b>.</li><li>Drag <span class=\"mono\">customers[channel]</span>, <span class=\"mono\">customers[city]</span> and <span class=\"mono\">orders[order_month]</span> into <b>Explain by</b>.</li><li>On the chart, click the <b>+</b> next to the total bar. Choose <b>channel</b>. Click the + at the largest bar and pick <b>city</b>, and so on.</li></ol><p class=\"see\"><b>You should see:</b> Corporate is the biggest channel, with 44.9% of the CM.</p>"}, {"h": "Fill the driver table", "body": "<ol><li>Add a <b>Table</b> visual. Add <span class=\"mono\">customers[channel]</span>, <b>Active Customers</b>, <b>Orders per Active Customer</b>, <b>CM per Order</b> and <b>CM</b>.</li><li>Check August 2026: use the order_month slicer. CM for August should be <b>529,332</b>.</li><li>On a second page, add a text box. For each end point of your tree write the owner, the lever, and one safety number.</li></ol><p><button class=\"next\" data-go=\"check\">Check my numbers →</button></p>"}],
+check:{items:[
+{id:'orders',label:'Total orders',t:'num',ans:37612,tol:0,hint:'COUNTROWS of orders with no filter.'},
+{id:'cm',label:'Total contribution margin (₹)',t:'num',ans:3423958,tol:1,hint:'Sum of contribution_margin across all orders. Round to the nearest rupee.'},
+{id:'opa',label:'Orders per active customer, all time',t:'num',ans:20.9,tol:0.05,hint:'Orders ÷ distinct customers who ever ordered. Active here means placed at least one order.'},
+{id:'cmo',label:'Contribution margin per order (₹)',t:'num',ans:91.03,tol:0.05,hint:'CM ÷ Orders.'},
+{id:'aug',label:'Contribution margin in August 2026 (₹)',t:'num',ans:529332,tol:1,hint:'Filter order_month to August 2026.'},
+{id:'top',label:'Channel with the largest share of contribution margin',t:'sel',opts:['Paid Social','Search','Referral','Corporate','Organic'],ans:'Corporate',hint:'Use the decomposition tree by channel, or a table of CM by channel.'},
+{id:'share',label:'That channel’s share of total CM (%)',t:'num',ans:44.9,tol:0.15,hint:'Channel CM ÷ total CM.'}],
+reflect:[{id:'r1',title:'Tree walk.',prompt:'If monthly CM fell while orders rose, which branch would you open first and why?',min:20},{id:'r2',title:'What the tree hides.',prompt:'Name one interaction between two leaves that the tree does not show.',min:15}]},
+facilitator:`<h3>Suggested timing (100 minutes)</h3><table class="t"><tr><th>Step</th><th>Minutes</th><th>What to do</th></tr><tr><td>Learn</td><td class="n">15</td><td>Draw the tree on the board; ask who owns each leaf in a company the students know.</td></tr><tr><td>Explore</td><td class="n">30</td><td>Predictions first, then the ranking, then side effects on and off. Run the ownership exercise in pairs.</td></tr><tr><td>Build in Power BI</td><td class="n">40</td><td>Individual build. The check card must be 0 everywhere.</td></tr><tr><td>Check and debrief</td><td class="n">15</td><td>Debate which lever you would pull and who loses if you do.</td></tr></table>
+<h3>Expected answers</h3><table class="t"><tr><th>Item</th><th>Answer</th></tr><tr><td>Retailer baseline</td><td class="n">Orders 15,000; net revenue ₹2.138 crore; CM ₹45.0 lakh (21.05%)</td></tr><tr><td>Ranking, no side effects (₹ lakh)</td><td class="n">Conversion 7.05; AOV 4.89; returns 2.75; marketing 2.55; COGS 2.14; discount 1.09</td></tr><tr><td>Guild Lunch</td><td class="n">37,612 orders; CM ₹34,23,958; 1,800 customers; 20.90 orders each; ₹91.03 CM per order</td></tr><tr><td>August 2026</td><td class="n">5,918 orders; 812 active; CM ₹5,29,332</td></tr><tr><td>Largest channel</td><td class="n">Corporate, ₹15,37,396 (44.9%)</td></tr></table>
+<h3>Talking points</h3><p>The side-effect elasticities in Explore are teaching assumptions, not estimates. Challenge them: ask students for evidence, and what experiment would measure them (A/B tests on discount depth, geo tests on marketing). The ownership table has one correct team per leaf in the exercise, but real firms often split ownership: ask who has to agree.</p>`,
+init:function(K){
+ var BASE={sessions:600000,conv:0.025,aov:1800,disc:0.10,ret:0.12,cogs:0.52,ship:165,rship:140,fee:0.02,mkt:2550000};
+ var LEV=[['conv','Conversion rate',1.5,4,0.05,'%','pct'],['aov','Average order value (₹)',1400,2400,50,'₹','n'],['disc','Discount rate',0,25,0.5,'%','pct'],['ret','Return rate',4,25,0.5,'%','pct'],['cogs','Cost of goods, % of net revenue',40,65,0.5,'%','pct'],['mkt','Marketing spend (₹ lakh)',15,35,0.5,'L','lakh']];
+ var S={};function reset(){S={conv:2.5,aov:1800,disc:10,ret:12,cogs:52,mkt:25.5}}
+ function model(s,side){
+  var conv=s.conv/100,aov=s.aov,disc=s.disc/100,ret=s.ret/100,cogs=s.cogs/100,mkt=s.mkt*100000,sess=BASE.sessions;
+  if(side){conv*=1-0.02*((BASE.disc-disc)*100);conv*=1-0.5*(aov/BASE.aov-1);conv*=1-0.01*((BASE.ret-ret)*100);sess*=1+0.4*(mkt/BASE.mkt-1)}
+  var orders=sess*conv,gmv=orders*aov,dis=gmv*disc,refunds=(gmv-dis)*ret,net=gmv-dis-refunds,cg=net*cogs,ful=orders*BASE.ship+orders*ret*BASE.rship,fee=(gmv-dis)*BASE.fee,cm=net-cg-ful-fee-mkt;
+  return {orders:orders,gmv:gmv,net:net,cogs:cg,ful:ful,fee:fee,mkt:mkt,cm:cm};}
+ var B0=model({conv:2.5,aov:1800,disc:10,ret:12,cogs:52,mkt:25.5},false);
+ var L=function(v){return (v/100000).toFixed(2)};
+ function treeHTML(m,withChange){
+  function node(t,v,o,cls){return '<div style="background:'+(cls==='top'?'var(--ink)':cls==='mid'?'var(--teal)':'var(--card)')+';color:'+(cls==='top'||cls==='mid'?'#fff':'var(--ink)')+';border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:150px"><div style="font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;opacity:.85">'+t+'</div><div style="font:700 17px var(--mono)">'+v+'</div><div style="font-size:12px;opacity:.85">'+o+'</div></div>'}
+  function col(items){return '<div style="display:grid;gap:8px;align-content:center">'+items.join('')+'</div>'}
+  return '<div style="display:grid;grid-template-columns:auto auto auto;gap:22px;align-items:center;min-width:620px">'+col([node('Contribution margin','₹'+L(m.cm)+' L','Owner: CFO','top')])+col([node('Net revenue','₹'+L(m.net)+' L','orders × net revenue per order','mid'),node('Variable costs','₹'+L(m.cogs+m.ful+m.fee+m.mkt)+' L','sum of four lines','mid')])+col([node('Orders','⁠'+K.fmt(Math.round(m.orders)),'sessions × conversion'),node('Net revenue per order','₹'+Math.round(m.net/m.orders),'after discounts and returns'),node('Cost of goods','₹'+L(m.cogs)+' L','52% of net revenue'),node('Fulfilment, payment','₹'+L(m.ful+m.fee)+' L','per order'),node('Marketing','₹'+L(m.mkt)+' L','paid media')])+'</div>'}
+ K.$('#staticTree').innerHTML=treeHTML(B0);
+ var ctl=K.$('#ctl');
+ LEV.forEach(function(l){var d=K.el('label','sl','<span class="row"><span>'+l[1]+'</span><b id="v_'+l[0]+'"></b></span><input type="range" id="s_'+l[0]+'" min="'+l[2]+'" max="'+l[3]+'" step="'+l[4]+'">');ctl.appendChild(d);d.querySelector('input').addEventListener('input',function(e){S[l[0]]=+e.target.value;render()})});
+ var rb=K.el('button','ghost','Reset to baseline');rb.addEventListener('click',function(){reset();render()});ctl.appendChild(rb);
+ function render(){
+  LEV.forEach(function(l){K.$('#s_'+l[0]).value=S[l[0]];K.$('#v_'+l[0]).textContent=l[6]==='n'?'₹'+S[l[0]]:l[6]==='lakh'?'₹'+S[l[0]].toFixed(1)+' L':S[l[0]].toFixed(l[0]==='conv'?2:1)+'%'});
+  var side=K.$('#side').checked,m=model(S,side),d=m.cm-B0.cm;
+  K.$('#tCM').textContent='₹'+L(m.cm)+' L';K.$('#tCMs').textContent='baseline ₹'+L(B0.cm)+' L';K.$('#tD').textContent=(d>=0?'+':'−')+'₹'+L(Math.abs(d))+' L';K.$('#tDs').textContent=side?'with side effects':'other drivers fixed';K.$('#tP').textContent=(m.cm/m.net*100).toFixed(2)+'%';
+  var rows=[['Cost of goods',m.cogs,'bad'],['Fulfilment and returns shipping',m.ful,'bad'],['Payment fees',m.fee,'bad'],['Marketing',m.mkt,'bad'],['Contribution margin',Math.max(m.cm,0),'']];
+  K.hbars(K.$('#wf'),rows.map(function(r){return {label:r[0],v:r[1]/m.net*100,text:(r[1]/m.net*100).toFixed(1)+'%',cls:r[2]==='bad'?'alt':''}}),{max:60,lw:'200px'});}
+ K.$('#side').addEventListener('change',render);
+ var KEYS={conv:['conv',2.75],aov:['aov',1890],ret:['ret',10],mkt:['mkt',22.95],cogs:['cogs',51],disc:['disc',9]},NAMES={conv:'Conversion rate +0.25 points',aov:'Average order value +5%',ret:'Return rate −2 points',mkt:'Marketing spend −10%',cogs:'Cost of goods −1 point',disc:'Discount −1 point'};
+ K.$('#lock').addEventListener('click',function(){var p=K.$('input[name=pred]:checked');if(!p){K.$('#lockMsg').textContent='Choose one option first.';return}K.$$('input[name=pred]').forEach(function(i){i.disabled=true});this.disabled=true;
+  var rows=Object.keys(KEYS).map(function(k){var s={conv:2.5,aov:1800,disc:10,ret:12,cogs:52,mkt:25.5};s[KEYS[k][0]]=KEYS[k][1];return {k:k,a:model(s,false).cm-B0.cm,b:model(s,true).cm-B0.cm}}).sort(function(x,y){return y.a-x.a});
+  var tb=K.$('#rk tbody');tb.innerHTML='';rows.forEach(function(r){var tr=K.el('tr',r.k===p.value?'hl':'','<td>'+NAMES[r.k]+(r.k===p.value?' (your pick)':'')+'</td><td class="n">+'+(r.a/100000).toFixed(2)+' L</td><td class="n">'+(r.b>=0?'+':'−')+(Math.abs(r.b)/100000).toFixed(2)+' L</td>');tb.appendChild(tr)});
+  K.$('#revHead').textContent=(rows[0].k===p.value?'You called it: ':'Biggest lever: ')+NAMES[rows[0].k].toLowerCase();K.$('#revSec').hidden=false;K.$('#lockMsg').textContent='Locked.';K.$('#revSec').scrollIntoView({behavior:'smooth'})});
+ var OWN=[['Orders per month','Growth'],['Net revenue per order','Merchandising'],['Cost of goods','Sourcing'],['Fulfilment and returns shipping','Operations'],['Payment fees','Finance'],['Marketing spend','Marketing']],TEAMS=['Growth','Merchandising','Sourcing','Operations','Finance','Marketing'],ans={};
+ var ow=K.$('#own');OWN.forEach(function(o,i){var d=K.el('div','','<div style="display:grid;grid-template-columns:minmax(0,1fr) 190px 90px;gap:10px;align-items:center;margin:6px 0"><span>'+o[0]+'</span><select aria-label="Owner of '+K.esc(o[0])+'" style="border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--paper)"><option value="">Choose owner…</option>'+TEAMS.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select><span class="res"></span></div>');ow.appendChild(d);d.querySelector('select').addEventListener('change',function(e){var ok=e.target.value===o[1];ans[i]=ok;var r=d.querySelector('.res');r.textContent=ok?'✓':'✗ try again';r.className='res '+(ok?'ok':'no');var n=Object.keys(ans).filter(function(k){return ans[k]}).length;K.$('#ownScore').textContent=n+' of 6 owners placed correctly'})});
+ var r1=K.$('#refl1'),v=K.store.get('refl1');if(v)r1.value=v;r1.addEventListener('input',function(){K.store.set('refl1',r1.value)});
+ reset();render();
+}};
+</script>
+<script>window.__DATA={};</script>
+<script>/* KPI Lab shared runtime. A lesson page defines window.LESSON, then loads this file. */
+(function(){
+'use strict';
+var L=window.LESSON;
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var KEY='kpilab.l'+L.num+'.';
+var store={get:function(k){try{return localStorage.getItem(KEY+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(KEY+k,v)}catch(e){}}};
+var pct=function(x,d){return (x*100).toFixed(d==null?2:d)+'%'};
+var fmt=function(n){return Number(n).toLocaleString('en-IN')};
+var NS='http://www.w3.org/2000/svg';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ---------- chart helpers (SVG strings; every label is a value the chart reaches) ---------- */
+function scale(d0,d1,r0,r1){return function(v){return r0+(v-d0)/(d1-d0||1)*(r1-r0)}}
+function niceTicks(lo,hi,n){var span=hi-lo||1,step=Math.pow(10,Math.floor(Math.log10(span/n))),m=span/n/step;step*=m>=5?5:m>=2?2:1;var t=[],s=Math.ceil(lo/step)*step;for(;s<=hi+1e-9;s+=step)t.push(+s.toFixed(10));return t}
+/* line chart: opts {w,h,series:[{name,vals,color,dash,width}],xlabels,ymin,ymax,fmt,markers:[{i,label,color}],xt:[idx..],band:[lo,hi]} */
+function lineChart(el,o){
+  var w=o.w||720,h=o.h||300,m={l:46,r:12,t:12,b:o.xTitle?44:28},n=o.series[0].vals.length;
+  var all=[].concat.apply([],o.series.map(function(s){return s.vals.filter(function(v){return v!=null})}));
+  var lo=o.ymin!=null?o.ymin:Math.min.apply(null,all),hi=o.ymax!=null?o.ymax:Math.max.apply(null,all);
+  var x=scale(0,n-1,m.l,w-m.r),y=scale(lo,hi,h-m.b,m.t),f=o.fmt||function(v){return v};
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Line chart')+'">';
+  niceTicks(lo,hi,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+f(t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/>';
+  if(o.band)s+='<rect x="'+m.l+'" y="'+y(o.band[1])+'" width="'+(w-m.l-m.r)+'" height="'+(y(o.band[0])-y(o.band[1]))+'" fill="var(--teal-soft)" opacity=".7"/>';
+  (o.xt||[]).forEach(function(i){s+='<text x="'+x(i)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+esc(o.xlabels[i])+'</text>'});
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  o.series.forEach(function(se){
+    var d='',pen=false;se.vals.forEach(function(v,i){if(v==null){pen=false;return}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true});
+    s+='<path d="'+d+'" fill="none" stroke="'+(se.color||'var(--teal)')+'" stroke-width="'+(se.width||2)+'"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+' stroke-linejoin="round"/>';
+    if(se.dots)se.vals.forEach(function(v,i){if(v!=null)s+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="'+(se.dotR||3)+'" fill="'+(se.dotColor&&se.dotColor[i]||se.color||'var(--teal)')+'"/>'});
+  });
+  (o.markers||[]).forEach(function(mk){s+='<circle cx="'+x(mk.i)+'" cy="'+y(mk.v)+'" r="5" fill="'+(mk.color||'var(--bad)')+'" stroke="var(--card)" stroke-width="2"/>'+(mk.label?'<text x="'+x(mk.i)+'" y="'+(y(mk.v)-9)+'" text-anchor="middle" style="fill:var(--ink);font-weight:600">'+esc(mk.label)+'</text>':'')});
+  if(o.legend)o.series.forEach(function(se,i){s+='<g transform="translate('+(m.l+8+i*150)+',10)"><line x1="0" x2="18" y1="0" y2="0" stroke="'+(se.color||'var(--teal)')+'" stroke-width="3"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+'/><text x="24" y="4">'+esc(se.name)+'</text></g>'});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+/* scatter: opts {pts:[{x,y,label,color,big}],xmin,xmax,ymin,ymax,xfmt,yfmt,xTitle,yTitle} */
+function scatter(el,o){
+  var w=o.w||720,h=o.h||340,m={l:56,r:16,t:14,b:44};
+  var x=scale(o.xmin,o.xmax,m.l,w-m.r),y=scale(o.ymin,o.ymax,h-m.b,m.t);
+  var s='<svg class="chart" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+esc(o.label||'Scatter chart')+'">';
+  niceTicks(o.ymin,o.ymax,5).forEach(function(t){s+='<line class="gl" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+y(t)+'" y2="'+y(t)+'"/><text x="'+(m.l-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+(o.yfmt?o.yfmt(t):t)+'</text>'});
+  niceTicks(o.xmin,o.xmax,6).forEach(function(t){s+='<text x="'+x(t)+'" y="'+(h-m.b+16)+'" text-anchor="middle">'+(o.xfmt?o.xfmt(t):t)+'</text>'});
+  s+='<line class="ax" x1="'+m.l+'" x2="'+(w-m.r)+'" y1="'+(h-m.b)+'" y2="'+(h-m.b)+'"/><line class="ax" x1="'+m.l+'" x2="'+m.l+'" y1="'+m.t+'" y2="'+(h-m.b)+'"/>';
+  if(o.xTitle)s+='<text x="'+((m.l+w-m.r)/2)+'" y="'+(h-6)+'" text-anchor="middle">'+esc(o.xTitle)+'</text>';
+  if(o.yTitle)s+='<text transform="translate(12,'+((m.t+h-m.b)/2)+') rotate(-90)" text-anchor="middle">'+esc(o.yTitle)+'</text>';
+  (o.lines||[]).forEach(function(l){s+='<line x1="'+x(l.x1)+'" x2="'+x(l.x2)+'" y1="'+y(l.y1)+'" y2="'+y(l.y2)+'" stroke="'+(l.color||'var(--mute)')+'" stroke-dasharray="4 4"/>'});
+  o.pts.forEach(function(p){s+='<circle cx="'+x(p.x)+'" cy="'+y(p.y)+'" r="'+(p.big?7:5)+'" fill="'+(p.color||'var(--teal)')+'" fill-opacity=".85" stroke="var(--card)" stroke-width="1.5"><title>'+esc(p.label||'')+'</title></circle>'+(p.label&&p.show?'<text x="'+(x(p.x)+9)+'" y="'+(y(p.y)+4)+'" style="fill:var(--ink);font-weight:600">'+esc(p.label)+'</text>':'')});
+  el.innerHTML=s+'</svg>';
+  return {x:x,y:y};
+}
+function hbars(el,rows,o){ // rows:[{label,v,text,color}]
+  o=o||{};var mx=o.max||Math.max.apply(null,rows.map(function(r){return Math.abs(r.v)}))||1,h='';
+  rows.forEach(function(r){h+='<div class="bar2" style="grid-template-columns:'+(o.lw||'170px')+' minmax(0,1fr) 78px"><span>'+esc(r.label)+'</span><div class="tr"><div class="fl'+(r.cls?' '+r.cls:'')+'" style="width:'+(Math.abs(r.v)/mx*100)+'%"></div></div><span class="v">'+esc(r.text!=null?r.text:r.v)+'</span></div>'});
+  el.innerHTML=h;
+}
+function csvParse(t){var L=t.trim().split(/\r?\n/),h=L[0].split(','),o=[];for(var i=1;i<L.length;i++){var c=L[i].split(','),r={};h.forEach(function(k,j){r[k]=c[j]});o.push(r)}return o}
+function fetchJSON(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.json()})}
+function fetchText(u){if(window.__DATA&&window.__DATA[u]!==undefined)return Promise.resolve(window.__DATA[u]);return fetch(u).then(function(r){return r.text()})}
+
+/* ---------- page skeleton ---------- */
+var TABS=[['learn','Learn'],['explore','Explore'],['build','Build in Power BI'],['check','Check and reflect']];
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+document.title=L.title;
+var top=el('header','top','<div class="eyebrow">'+L.kicker+'</div><h1>'+L.h1+'</h1><p class="lead">'+L.lead+'</p>');
+var nav=el('nav','steps');nav.setAttribute('role','tablist');
+TABS.forEach(function(t,i){var b=el('button','', '<span class="n">Step '+(i+1)+'</span><span class="t">'+t[1]+'</span>');b.id='tab-'+t[0];b.setAttribute('role','tab');b.dataset.tab=t[0];nav.appendChild(b)});
+top.appendChild(nav);document.body.appendChild(top);
+var main=el('main');document.body.appendChild(main);
+function go(label,to){return '<p style="margin-top:22px"><button class="next" data-go="'+to+'">'+label+'</button></p>'}
+var GETREADY="<div class=\"sec\"><span class=\"kicker\">Before you start</span><h2>Set up Power BI first (5 minutes)</h2>\n<details open><summary><b>A. Get ready</b></summary>\n<ol>\n<li><b>Install Power BI Desktop.</b> It is free. It runs only on Windows. Open the Microsoft Store, search for \"Power BI Desktop\" and click Install. On a Mac, use a Windows PC or a lab computer.</li>\n<li><b>Save the data files.</b> Click the Save buttons above (or take them from the lesson folder in the offline zip). Put them together in one new folder, for example <span class=\"mono\">Documents\\KPI_Lab</span>.</li>\n<li><b>Open Power BI Desktop.</b> Close the welcome screen. You will see a blank report page.</li>\n<li><b>Save your work now.</b> File → Save as → name it, for example <span class=\"mono\">Lesson_YourName.pbix</span>. Press Ctrl+S often.</li></ol></details>\n<details><summary><b>B. The clicks you will use again and again</b></summary>\n<ul>\n<li><b>Load a CSV file:</b> Home → Get data → Text/CSV → choose the file → Open → click <b>Transform Data</b>.</li>\n<li><b>Change a column type:</b> in the Power Query window, click the small icon at the left of the column name (it shows ABC or 123) and pick the type.</li>\n<li><b>Finish loading:</b> Home → <b>Close &amp; Apply</b>. The window closes and your tables appear in the Data pane on the right.</li>\n<li><b>New measure:</b> right-click the table in the Data pane → <b>New measure</b> → paste the formula in the bar at the top → Enter.</li>\n<li><b>New column:</b> click the table in the Data pane → <b>Table tools</b> → <b>New column</b> → paste → Enter.</li>\n<li><b>Format a measure:</b> click it in the Data pane → <b>Measure tools</b> → choose the format (for example Percentage) and the decimal places.</li>\n<li><b>Add a chart:</b> click an empty spot on the report page → click an icon in the <b>Visualizations</b> pane → drag fields from the Data pane into the boxes (Axis, Values and so on).</li>\n<li><b>Something went wrong?</b> Press Ctrl+Z. Check that table and column names are spelled exactly as in the formula. A red wavy line in the formula bar means a typo.</li></ul></details></div>";
+var panels={learn:L.learn+go('Now break it yourself →','explore'),explore:L.explore+go('Build it in Power BI →','build'),build:buildHTML()+go('Check my numbers →','check'),check:''};
+TABS.forEach(function(t){var s=el('section','panel',panels[t[0]]||'');s.id=t[0];s.setAttribute('role','tabpanel');s.hidden=true;main.appendChild(s)});
+var fac=el('section','panel','<div class="sec fac"><span class="kicker">Facilitator view</span><h2>Run sheet and answers</h2><p>This view is not linked from the lesson tabs, but anyone who knows the address can open it. For a graded run, share a copy without it.</p>'+L.facilitator+'<h3>Verify a completion code</h3><div class="name"><label for="vName">Student name</label><input type="text" id="vName"></div><div class="name" style="margin-top:8px"><label for="vCode">Code</label><input type="text" id="vCode"></div><p><button class="ghost" id="vGo">Verify</button> <span id="vOut" class="res"></span></p></div>');
+fac.id='facilitator';fac.hidden=true;main.appendChild(fac);
+document.body.appendChild(el('footer','','All data in this lesson is synthetic and describes fictional companies. <a href="#facilitator">Facilitator view</a>'));
+
+function buildHTML(){
+  var h='<div class="sec"><span class="kicker">Power BI Desktop · about 40 minutes</span><h2>'+L.buildTitle+'</h2><p>'+L.buildIntro+'</p><div class="dl" id="dl"></div><p id="dlMsg" style="color:var(--mute)"></p></div>'+GETREADY;
+  L.build.forEach(function(s,i){
+    h+='<div class="step"><div class="k">'+(i+1)+'</div><div><h3>'+s.h+'</h3>'+s.body;
+    (s.code||[]).forEach(function(c,j){var id='code'+i+'_'+j;h+='<div class="code"><button data-copy="'+id+'">Copy</button><pre id="'+id+'">'+esc(c)+'</pre></div>'});
+    h+='</div></div>';
+  });
+  return h;
+}
+
+/* ---------- tabs ---------- */
+var ALL=['learn','explore','build','check','facilitator'];
+function show(){var h=(location.hash||'').slice(1);if(ALL.indexOf(h)<0)h='learn';
+  ALL.forEach(function(t){var p=$('#'+t);if(p)p.hidden=(t!==h);var b=$('#tab-'+t);if(b)b.setAttribute('aria-selected',t===h?'true':'false')});
+  if(h!=='facilitator')window.scrollTo(0,0)}
+window.addEventListener('hashchange',show);
+$$('[data-tab]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.tab})});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){location.hash=b.dataset.go})});
+
+/* ---------- copy + downloads ---------- */
+$$('[data-copy]').forEach(function(b){b.addEventListener('click',function(){
+  var t=$('#'+b.dataset.copy).textContent,ok=function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)};
+  try{navigator.clipboard.writeText(t).then(ok,function(){selectNode(b.dataset.copy)})}catch(e){selectNode(b.dataset.copy)}})});
+function selectNode(id){var r=document.createRange();r.selectNodeContents($('#'+id));var s=getSelection();s.removeAllRanges();s.addRange(r)}
+if(!(window.claude&&claude.use)&&(L.files||[]).length){L.files.forEach(function(f){var a=el('a','next','Save '+f.label);a.href=f.file;a.setAttribute('download',f.file);a.style.textDecoration='none';a.style.display='inline-block';a.style.marginRight='8px';$('#dl').appendChild(a)});$('#dlMsg').textContent='These files are also in this lesson folder.'}
+if(window.claude&&claude.use&&(L.files||[]).length){claude.use('downloads').then(function(dl){
+  if(!dl){$('#dlMsg').textContent='File downloads are not available in this view. Your faculty will share the data files.';return}
+  L.files.forEach(function(f){var b=el('button','next','Save '+f.label);b.addEventListener('click',function(){
+    fetchText(f.file).then(function(t){return dl.save({filename:f.file,data:t})}).then(function(){$('#dlMsg').textContent='Saved '+f.file+'.'}).catch(function(e){$('#dlMsg').textContent=(e&&e.code==='declined')?'Save cancelled.':'Could not save '+f.file+'. Ask your faculty for the file.'})});$('#dl').appendChild(b)});
+}).catch(function(){})}
+
+/* ---------- check ---------- */
+var C=L.check,frm=el('div','sec');
+frm.innerHTML='<span class="kicker">Enter what your Power BI report shows</span><h2>Do your numbers match the data?</h2><p>'+(C.intro||'Percentages to two decimals, for example 1.12. A wrong answer gets a hint, not the answer.')+'</p><div class="name"><label for="who">Your name</label><input type="text" id="who" autocomplete="name" placeholder="Used only to create your completion code"></div><div class="frm" id="frm" style="margin-top:16px"></div>';
+$('#check').appendChild(frm);
+C.items.forEach(function(it){
+  var d=el('div','frow'),l=el('label','',esc(it.label));l.htmlFor='f_'+it.id;d.appendChild(l);
+  if(it.t==='num'){var i=el('input');i.type='text';i.inputMode='decimal';i.id='f_'+it.id;d.appendChild(i)}
+  else if(it.t==='sel'){var s=el('select');s.id='f_'+it.id;s.innerHTML='<option value="">Choose…</option>'+it.opts.map(function(o){return '<option>'+esc(o)+'</option>'}).join('');d.appendChild(s)}
+  else{var w=el('div','pick');w.id='f_'+it.id;it.opts.forEach(function(o){var lb=el('label'),cb=el('input');cb.type='checkbox';cb.value=o;lb.appendChild(cb);lb.appendChild(document.createTextNode(o));w.appendChild(lb)});d.appendChild(w)}
+  d.appendChild(el('div','res')).id='res_'+it.id;var h=el('div','hint');h.id='hint_'+it.id;h.hidden=true;d.appendChild(h);$('#frm').appendChild(d);
+  var sv=store.get('f_'+it.id);if(sv&&it.t!=='multi')$('#f_'+it.id).value=sv;
+});
+var rf=el('div','sec');rf.innerHTML='<span class="kicker">Reflect in your own words</span><h2>Write what needs judgement</h2>'+C.reflect.map(function(r){return '<p style="margin-top:14px"><b>'+esc(r.title)+'</b> '+esc(r.prompt)+'</p><textarea id="'+r.id+'" placeholder="At least '+r.min+' words."></textarea>'}).join('')+'<p style="margin-top:14px"><button class="next" id="doCheck">Check everything</button></p><div class="card" id="outcome" hidden><div class="score"><div class="big" id="scoreN"></div><div id="scoreT"></div></div><div id="codeWrap" hidden style="margin-top:14px"><span class="kicker">Your completion code</span><div class="codebox" id="code"></div><p style="color:var(--mute)">Send this code and your name to your faculty. <button class="ghost" id="copySummary">Copy my summary</button> <span id="copyMsg"></span></p></div></div>';
+$('#check').appendChild(rf);
+C.reflect.forEach(function(r){var e=$('#'+r.id),v=store.get(r.id);if(v)e.value=v;e.addEventListener('input',function(){store.set(r.id,e.value)})});
+var who=$('#who'),wv=store.get('who');if(wv)who.value=wv;who.addEventListener('input',function(){store.set('who',who.value)});
+function val(it){var e=$('#f_'+it.id);if(it.t==='num'){var v=parseFloat(String(e.value).replace(/[,%₹\s]/g,''));return isNaN(v)?null:v}if(it.t==='sel')return e.value||null;return $$('input:checked',e).map(function(c){return c.value}).sort()}
+function words(s){return (s.trim().match(/\S+/g)||[]).length}
+function hash(name,score){var s=name.trim().toLowerCase()+'|L'+L.num+'|'+score,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36).toUpperCase().slice(-5).padStart(5,'0')}
+var lastSummary='',N=C.items.length;
+$('#doCheck').addEventListener('click',function(){
+  var ok=0,lines=[];
+  C.items.forEach(function(it){var v=val(it),good=false;
+    if(it.t==='num')good=v!==null&&Math.abs(v-it.ans)<=(it.tol||0)+1e-9;else if(it.t==='sel')good=v===it.ans;else good=v.length===it.ans.length&&v.every(function(x,i){return x===it.ans.slice().sort()[i]});
+    if(it.t!=='multi')store.set('f_'+it.id,String(v==null?'':v));
+    var empty=v===null||(Array.isArray(v)&&!v.length),r=$('#res_'+it.id),h=$('#hint_'+it.id);
+    r.textContent=good?'✓ correct':empty?'enter a value':'✗ not yet';r.className='res '+(good?'ok':'no');h.hidden=good||empty;h.textContent=it.hint;
+    if(good)ok++;lines.push(it.label+': '+(Array.isArray(v)?v.join(', '):v)+(good?' ✓':' ✗'))});
+  var rOk=C.reflect.every(function(r){return words($('#'+r.id).value)>=r.min}),name=who.value.trim(),msg=[];
+  if(ok<N)msg.push((N-ok)+' number'+(N-ok>1?'s':'')+' to fix.');
+  C.reflect.forEach(function(r){if(words($('#'+r.id).value)<r.min)msg.push(r.title+' needs at least '+r.min+' words.')});if(!name)msg.push('Add your name.');
+  $('#outcome').hidden=false;$('#scoreN').textContent=ok+'/'+N;$('#scoreT').textContent=msg.length?msg.join(' '):'All checks passed.';
+  var done=ok===N&&rOk&&!!name;$('#codeWrap').hidden=!done;
+  if(done){var code=hash(name,N+'of'+N);$('#code').textContent=code;lastSummary='Lesson '+L.num+' · '+name+' · '+N+'/'+N+' · code '+code+'\n'+lines.join('\n')+'\n\n'+C.reflect.map(function(r){return r.title+': '+$('#'+r.id).value}).join('\n');store.set('done','1');$('#tab-check').classList.add('done')}
+  $('#outcome').scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+$('#copySummary').addEventListener('click',function(){try{navigator.clipboard.writeText(lastSummary).then(function(){$('#copyMsg').textContent='Copied.'},function(){$('#copyMsg').textContent='Copy failed. Select the code by hand.'})}catch(e){$('#copyMsg').textContent='Copy failed. Select the code by hand.'}});
+if(store.get('done'))$('#tab-check').classList.add('done');
+$('#vGo').addEventListener('click',function(){var n=$('#vName').value,c=$('#vCode').value.trim().toUpperCase(),o=$('#vOut');if(!n||!c){o.textContent='Enter both.';o.className='res no';return}var g=hash(n,N+'of'+N)===c;o.textContent=g?'✓ valid':'✗ does not match';o.className='res '+(g?'ok':'no')});
+
+show();
+window.KL={$:$,$$:$$,store:store,pct:pct,fmt:fmt,esc:esc,lineChart:lineChart,scatter:scatter,hbars:hbars,csvParse:csvParse,fetchJSON:fetchJSON,fetchText:fetchText,el:el,niceTicks:niceTicks};
+if(L.init)L.init(window.KL);
+})();
+</script>
+</body>
+</html>
