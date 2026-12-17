@@ -148,6 +148,7 @@ footer b { color:var(--ink); }
   <a class="l1" href="#cheat">Cross-cutting cheat sheet</a>
   <a class="l1" href="#final">CO2 final checklist</a>
   <a class="l1" href="#practice">Practice paper</a>
+  <a class="l1" href="#cases">Cases &mdash; sample case studies</a>
 </aside>
 
 <div class="content">
@@ -571,6 +572,87 @@ past. With only six incidents, even a perfect score is weak evidence &mdash; say
 fifth in January; 20.8% &rarr; 37.3% overall), and the mix-only prediction falls 48.9% &rarr; 39.3%, so most of the blended fall is mix, not channel decay.
 Budget by what channels earn: <b>Referral</b> &mdash; CAC &#8377;348, 6-month CM/customer &#8377;2,244, payback month 1, <b>CM&divide;CAC 6.45</b>, the clear winner;
 <b>Paid Social</b> (&#8377;796 CAC vs &#8377;597 CM, CM&divide;CAC 0.75, no payback within six months) does not earn back its cost in the window.</p></div></details>
+
+<h2 class="sec" id="cases"><span class="no">13</span> Sample case studies &mdash; the question-paper pattern</h2>
+<p class="sub" style="margin-top:0">Two applied 15-mark cases in the exam pattern: one scenario, three questions across COI-1/2/3, and a model answer you can predict before opening. Both are KPI-design cases &mdash; vanity vs actionable, gamed incentives, and KPI trees rebuilt around a board objective.</p>
+<!-- ===== CASE 1 ===== -->
+<h3 id="1-quickthali"><span class="tag">CASE 1 &middot; 15 MARKS</span> QuickThali</h3>
+<p>QuickThali is a food-delivery platform operating in 18 cities. Its board set the strategy: “Make every order profitable within 12 months by increasing repeat orders and delivery reliability.” The monthly dashboard shows app installs, registered users, push notifications sent and orders delivered; city managers receive a quarterly bonus based on orders delivered. Last quarter orders rose 52% and app installs doubled, but:</p>
+<ul>
+<li>City managers issued deep discount coupons and encouraged customers to split one large order into several small ones. Average order value fell from &#8377;340 to &#8377;235.</li>
+<li>Contribution per order moved from a profit of &#8377;18 to a loss of &#8377;11, but this was reported only at quarter-end.</li>
+<li>Orders delivered within the promised time fell from 88% to 74%, and refund requests increased.</li>
+<li>The share of customers ordering again within 30 days fell from 46% to 33%. On-time delivery, refunds and repeat orders are not on the dashboard.</li>
+</ul>
+<p><b>First report &mdash; why the director stopped using it.</b> The CEO wants the measurement system redesigned around the strategy.</p>
+<ol>
+<li><b>Q1. &mdash; The CEO wants the measurement system redesigned around the strategy.</b></li><li><b>Q2. &mdash; Q1 &amp;middot; 3 marks &amp;middot; COI-1 &amp;mdash; List the four metrics on the current dashboard and label each one “Vanity” or “Actionable” with a short reason, and note which three measures needed by the board&amp;rsquo;s strategy are missing.</b></li><li><b>Q3. &mdash; Q2 &amp;middot; 5 marks &amp;middot; COI-2 &amp;mdash; Take 1,00,000 orders in the previous quarter and calculate, for both quarters, the total order value (orders &amp;times; average order value) and the total contribution (orders &amp;times; contribution per order). Use the results to explain how the order-based bonus was gamed, and name the principle illustrated.</b></li><li><b>Q4. &mdash; Q3 &amp;middot; 7 marks &amp;middot; COI-3 &amp;mdash; Construct a KPI tree from the board&amp;rsquo;s objective, through repeat orders and delivery reliability, to at least four operational metrics. For any two of them, give the formula, leading/lagging type, data owner and review frequency. Replace the city managers&amp;rsquo; bonus metric and add one guardrail metric; splitting one order into several must no longer raise the bonus.</b></li>
+</ol>
+<details class="qc"><summary>Model answers &mdash; expected responses</summary>
+<div class="ans"><div class="lbl">MODEL ANSWERS</div>
+<p><b>Q1 &mdash; vanity vs actionable on today&rsquo;s dashboard:</b></p>
+<table class="tbl">
+<tr><th>Metric on the dashboard</th><th>Label</th><th>Reason</th></tr>
+<tr><td>App installs</td><td>Vanity</td><td>Sign-ups say nothing about whether customers come back or whether the order is profitable.</td></tr>
+<tr><td>Registered users</td><td>Vanity</td><td>Same failure: an account, not a profitable repeat customer.</td></tr>
+<tr><td>Push notifications sent</td><td>Vanity</td><td>An input the team controls; it measures effort, not customer outcome. The board&rsquo;s strategy needs delivery reliability and repeat orders, not blast counts.</td></tr>
+<tr><td>Orders delivered</td><td>Actionable &mdash; but gamed</td><td>It is the volume number the bonus rides on; the case shows it can be inflated with discounts and order-splitting, so it is actionable only with a guardrail.</td></tr>
+</table>
+<p><b>Three measures the strategy needs that are missing:</b> on-time delivery %, 30-day repeat-order rate, and contribution per order.</p>
+<p><b>Q2 &mdash; quarter B arithmetic (1,00,000 orders):</b></p>
+<ul>
+<li>Order value = 1,00,000 &times; &#8377;235 = <b>&#8377;23.5 million</b>.</li>
+<li>Contribution = 1,00,000 &times; (&#8377;11) = <b>&minus;&#8377;1.1 million</b> &mdash; the quarter lost money on the orders it delivered.</li>
+<li>At &#8377;18 per order the same volume would have earned +&#8377;18,00,000 of contribution &mdash; volume up, contribution down.</li>
+<li><b>How the bonus was gamed:</b> the bonus pays on delivered-order count. Deep coupons buy volume; splitting one order into several multiplies the count while shrinking each &mdash; average order value and per-order contribution both collapsed while the bonus number climbed. <b>Principle: Goodhart&rsquo;s law</b> &mdash; a measure becomes a target and ceases to be a good measure; a volume-only incentive with no counter-metric gets gamed.</li>
+</ul>
+<p><b>Q3 &mdash; KPI tree, metric specs, bonus and guardrail:</b></p>
+<ul>
+<li><b>KPI tree:</b> objective “every order profitable within 12 months” &rarr; driver 1 <b>repeat orders</b> (30-day repeat rate, share of customers with &ge;2 orders, repeat-order value) and driver 2 <b>delivery reliability</b> (on-time share, median delivery time, refunds per 1,000 orders) &mdash; two or more operational KPIs under each driver.</li>
+<li><b>30-day repeat rate</b> &mdash; customers with a second order within 30 days of their last order &divide; customers in the window. Leading. Data owner: growth / CRM team. Weekly.</li>
+<li><b>On-time share</b> &mdash; orders delivered inside the promised window &divide; all delivered orders. Leading (it drives refunds and repeat behaviour). Data owner: delivery operations. Daily, city level.</li>
+<li><b>Replace the bonus:</b> pay on <b>total contribution margin for the quarter</b>, not order count. <b>Add one guardrail:</b> orders placed within 30 minutes from the same customer + address collapse into one deliverable unit, and coupon subsidy is capped as a share of order value &mdash; so splitting and coupon-stacking stop raising the bonus.</li>
+</ul>
+</div></details>
+<!-- ===== CASE 2 ===== -->
+<h3 id="2-helpbridge-services"><span class="tag">CASE 2 &middot; 15 MARKS</span> HelpBridge Services</h3>
+<p>HelpBridge Services runs customer-support centres for banks and retailers. Its board set the strategy: “Retain and grow client accounts by resolving customer issues at first contact and keeping experienced agents.” The monthly dashboard shows total calls handled, average handling time, chatbot conversations started and company website visits; team leaders receive a monthly incentive based on calls handled per agent per hour. Over the last two quarters, calls handled per agent rose 35%, average handling time fell from 6.2 to 4.1 minutes, and chatbot conversations tripled. However:</p>
+<ul>
+<li>Some agents disconnected difficult calls or marked complaints as “resolved” without solving them, so the same customers called again.</li>
+<li>Repeat calls within seven days rose from 14% to 31% of all calls, and first-contact resolution fell from 72% to 54%.</li>
+<li>Annualised agent attrition rose from 28% to 43%, with experienced agents leaving first.</li>
+<li>Client contracts are renewed once a year, so lost accounts become visible only months later.</li>
+<li>First-contact resolution and customer-satisfaction scores are held by a separate quality team and are not on the dashboard.</li>
+</ul>
+<p><b>First report &mdash; why the director stopped using it.</b> The CEO wants a measurement system that supports the strategy.</p>
+<ol>
+<li><b>Q1. &mdash; The CEO wants a measurement system that supports the strategy.</b></li><li><b>Q2. &mdash; Q1 &amp;middot; 3 marks &amp;middot; COI-1 &amp;mdash; Classify first-contact resolution, agent attrition and contract renewal rate as leading or lagging indicators of client retention, with a one-line reason for each, and note which of the three will show the damage last.</b></li><li><b>Q3. &mdash; Q2 &amp;middot; 5 marks &amp;middot; COI-2 &amp;mdash; Take 1,00,000 calls in the earlier period and 1,35,000 now, and calculate for both periods the repeat_calls (calls &amp;times; repeat-call rate) and the new_calls (calls &amp;minus; repeat_calls). Use the results to explain how much of the 35% rise is real work, how the incentive was gamed, and the principle illustrated.</b></li><li><b>Q4. &mdash; Q3 &amp;middot; 7 marks &amp;middot; COI-3 &amp;mdash; Construct a KPI tree from the board&amp;rsquo;s objective, through issue resolution and agent retention, to at least four operational metrics. For any two of them, give the formula, leading/lagging type, data owner and review frequency. Replace the team leaders&amp;rsquo; incentive metric and add one guardrail metric; a disconnected or unresolved call must no longer count towards the incentive.</b></li>
+</ol>
+<details class="qc"><summary>Model answers &mdash; expected responses</summary>
+<div class="ans"><div class="lbl">MODEL ANSWERS</div>
+<p><b>Q1 &mdash; leading vs lagging:</b></p>
+<table class="tbl">
+<tr><th>Indicator</th><th>Type</th><th>Why</th></tr>
+<tr><td>First-contact resolution</td><td>Leading</td><td>It predicts the repeat-call and account-loss behaviour of the next few weeks &mdash; the mechanism that drives retention.</td></tr>
+<tr><td>Agent attrition (experienced)</td><td>Leading &mdash; with a lag</td><td>Leavers take the knowledge and client relationships with them; resolution quality degrades over the following 2&ndash;3 months before renewals feel it.</td></tr>
+<tr><td>Contract renewal rate</td><td>Lagging</td><td>It is the retention outcome itself; the annual renewal is the last place the damage becomes visible.</td></tr>
+</table>
+<p><b>Renewal rate shows the damage last</b> &mdash; it is the lagging outcome the strategy aims to move.</p>
+<p><b>Q2 &mdash; where the 35% came from:</b></p>
+<ul>
+<li>Earlier: repeat = 1,00,000 &times; 14% = <b>14,000</b>; new = 1,00,000 &minus; 14,000 = <b>86,000</b>.</li>
+<li>Now: repeat = 1,35,000 &times; 31% &asymp; <b>41,850</b>; new = 1,35,000 &minus; 41,850 = <b>93,150</b>.</li>
+<li>Repeat calls alone grew by &asymp;27,850 &mdash; so of the 35,000-call total increase, about <b>79% is re-handling of the same unresolved issues</b>; only ~7,150 are genuinely new work.</li>
+<li><b>How the incentive was gamed:</b> the per-hour volume incentive pays for closing tickets, so agents disconnect difficult calls and mark complaints “resolved” early to keep the rate up &mdash; the customers simply call back (14% &rarr; 31%), and the volume number climbs. <b>Principle: Goodhart&rsquo;s law</b> &mdash; plus the absence of a counter-metric: nothing on the dashboard penalised the repeat-call rate.</li>
+</ul>
+<p><b>Q3 &mdash; KPI tree, specs, incentive and guardrail:</b></p>
+<ul>
+<li><b>KPI tree:</b> objective “retain and grow client accounts” &rarr; driver 1 <b>issue resolution</b> (first-contact resolution %, 7-day repeat-call rate, customer satisfaction) and driver 2 <b>agent retention</b> (experienced-agent share, experienced-agent attrition, time-to-resolution) &mdash; four or more operational KPIs under the two drivers.</li>
+<li><b>First-contact resolution</b> &mdash; contacts closed on first interaction &divide; all contacts. Leading. Data owner: the quality team (which already holds the data). Weekly.</li>
+<li><b>7-day repeat-call rate</b> &mdash; calls from a customer who called within the past 7 days &divide; all calls. Leading counter-metric. Data owner: operations / telephony team. Weekly.</li>
+<li><b>Replace the incentive:</b> pay on <b>first-contact-resolved contacts</b>, not raw volume &mdash; a disconnected or unresolved call no longer counts. <b>Guardrail:</b> if the 7-day repeat-call rate exceeds the agreed band the incentive is capped, so gaming the volume number costs the team.</li>
+</ul>
+</div></details>
 
 <footer>
 CO2 of Business Intelligence &amp; Data Visualization (26MB5210E), KL Business School &middot; notes compiled from the eight KPI Lab lessons
