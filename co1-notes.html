@@ -157,6 +157,7 @@ footer b { color:var(--ink); }
   <a class="l1" href="#exam">Exam focus</a>
   <a class="l1" href="#cheat">Cheat sheets</a>
   <a class="l1" href="#final">CO1 final checklist</a>
+  <a class="l1" href="#cases">Sample case studies</a>
   <a class="l1" href="#practice">Practice paper (W1 + W2)</a>
   <a class="l1" href="#cases">Cases &mdash; sample case studies</a>
 </aside>
@@ -172,6 +173,7 @@ The <span class="sref">S#</span> tags point at the slide number in <a href="co1-
   <a class="chip" href="co1-theory.html"><b>Slides</b> 71-slide deck &middot; S1&ndash;18 Week 1 + S19&ndash;71 Week 2</a>
   <a class="chip" href="#w2"><b>Week 2</b> data quality &rarr; model &rarr; connect</a>
   <a class="chip" href="co1-dashboard.html"><b>Practice</b> 7 tutorials + bakery sim</a>
+  <a class="chip" href="#cases"><b>Case studies</b> 2 &times; 15-mark with model answers</a>
   <a class="chip" href="#practice"><b>Mock paper</b> 6 &times; 2-mark + 6 &times; 5-mark</a>
 </div>
 
@@ -738,7 +740,112 @@ then submit your report from the <b>Submission</b> tab &mdash; the PDF/Word down
 </ul></div>
 
 <!-- ═══════════════ PRACTICE PAPER ═══════════════ -->
-<h2 class="sec" id="practice"><span class="no">10</span> Practice papers &mdash; Week 1 (S1&ndash;S18) and Week 2 (S19&ndash;S71)</h2>
+<h2 class="sec" id="cases"<h2 class="sec" id="cases"><span class="no">10</span> Sample case studies &mdash; applied 15-mark questions</h2>
+<p class="sub" style="margin-top:0">Two applied 15-mark cases in the exam pattern: one scenario, three questions across COI-1/2/3, and a model answer you can predict before opening. Both are Power BI cases &mdash; the tool is the context, the data-quality and modelling reasoning is what is tested.</p>
+</h2>
+<!-- ===== CASE 1 ===== -->
+<h3 id="1-nandivaram-hospitals"><span class="tag">CASE 1 &middot; 15 MARKS</span> Nandivaram Hospitals</h3>
+<p>Nandivaram Hospitals runs 12 multi-speciality hospitals. The Medical Director has asked: “Why are more patients being readmitted within 30 days of discharge, and which hospitals and departments should we act on first?” The analytics team combined four sources in Power BI:</p>
+<ul>
+<li><b>Hospital information system</b> (SQL Server; about 5% of patients hold two patient IDs because they were registered again when their phone number changed).</li>
+<li><b>Laboratory system</b> (JSON; blood glucose recorded in mg/dL by some laboratories and in mmol/L by others).</li>
+<li><b>Billing and discharge extract</b> (CSV; discharge date missing for about 7% of admissions).</li>
+<li><b>Patient feedback register</b> (Excel; department names typed as “Cardiology”, “Cardio” and “CARD”).</li>
+</ul>
+<p><b>First report &mdash; why the director stopped using it.</b> The first report showed readmission rates falling at hospitals where doctors were seeing more returning patients; average glucose at three hospitals was implausibly low; some stays appeared to last over 300 days because missing discharge dates had been replaced with the report date; and feedback scores could not be matched to departments. The developer admits the data was loaded before anyone had defined the business question.</p>
+<ol>
+<li><b>Q1. Use Power Query&rsquo;s <i>Column quality</i> and <i>Column distribution</i> to audit the four sources: for each source, name the problem column and the data-quality dimension violated, and note that a patient registered twice has two different IDs, so <i>Remove Duplicates</i> on patient_id will not find them.</li><li><b>Q2. Add a column with <i>Conditional Column</i> (unit is “mmol/L” &rarr; glucose &times; 18, else &rarr; glucose), and a <code>stay_days</code> column (discharge_date &minus; admission_date) that stays null when the discharge date is missing. State how each column corrects the first report.</li><li><b>Q3. Demonstrate a merge of the admissions with a patient_map table on patient_id, so that each patient has one master_id. Sketch a star schema around <code>fact_admissions</code> with at least three dimension tables, their keys and relationship direction, and give the formula for the 30-day readmission rate. Admissions with no discharge date must still appear.</li>
+</ol>
+<details class="qc"><summary>Model answers &mdash; expected responses</summary>
+<div class="ans"><div class="lbl">MODEL ANSWERS</div>
+<p><b>Q1 &mdash; column audit:</b></p>
+<table class="tbl">
+<tr><th>Source</th><th>Problem column</th><th>Dimension violated</th><th>How the audit catches it</th></tr>
+<tr><td>HIS (SQL Server)</td><td>patient_id</td><td>Uniqueness / entity integrity</td>
+<td><i>Column quality</i> &mdash; Duplicate check shows ~5% of IDs repeat; but the repeats are the same <i>person</i> holding <i>two</i> IDs, so <i>Remove Duplicates</i> on patient_id finds nothing. Confirm with a <i>Group By</i> on (name + phone + admission) &mdash; those keys collide across the two IDs.</td></tr>
+<tr><td>Lab system (JSON)</td><td>glucose with unit</td><td>Validity &mdash; unit consistency</td>
+<td><i>Column distribution</i> shows one value spread per hospital; the three hospitals with implausibly low averages are the mmol/L labs (mg/dL &divide; 18), mixed in as raw numbers.</td></tr>
+<tr><td>Billing/discharge (CSV)</td><td>discharge_date</td><td>Completeness</td>
+<td><i>Column quality</i> &mdash; Missing check &asymp; 7%. Blank cells were filled with the report date, producing the fake &gt;300-day stays.</td></tr>
+<tr><td>Feedback register (Excel)</td><td>department_name</td><td>Consistency (naming)</td>
+<td><i>Column distribution</i> &mdash; one department appears as several distinct values (Cardiology / Cardio / CARD), so feedback cannot join to the department table.</td></tr>
+</table>
+<p><b>Q2 &mdash; the two corrected columns:</b></p>
+<table class="tbl"><tr><th>Column</th><th>Rule</th><th>What it fixes in report 1</th></tr>
+<tr><td><code>glucose_mgdl</code></td><td>if unit = &ldquo;mmol/L&rdquo; then glucose &times; 18, else glucose</td>
+<td>One unit across all hospitals &mdash; the three implausibly-low averages disappear.</td></tr>
+<tr><td><code>stay_days</code></td><td>if discharge_date is null then null, else discharge_date &minus; admission_date</td>
+<td>The &gt;300-day stays vanish: a blank discharge stays null instead of silently becoming the report date, so it is excluded from stay-length averages.</td></tr>
+</table>
+<p><b>Q3 &mdash; the merge, the star and the formula:</b></p>
+<ul>
+<li><b>Merge:</b> <code>patient_map(patient_id &rarr; master_id)</code> &mdash; one master per person, each master_id listing every patient_id that belongs to it (the 5% hold two). Left Outer from <code>fact_admissions</code> to <code>patient_map</code> on patient_id: every admission keeps its row; a null master_id flags a record whose ID is unknown to the map &mdash; never dropped.</li>
+<li><b>Star around <code>fact_admissions</code> (one row per admission):</b></li>
+</ul>
+<table class="tbl"><tr><th>Table</th><th>Key</th><th>Direction</th></tr>
+<tr><td><b>fact_admissions</b> (one row per admission: patient_id &rarr; master_id, glucose_mgdl, stay_days, readmission_30d)</td><td>admission_id</td><td>points at every dimension</td></tr>
+<tr><td>dim_hospital</td><td>hospital_id</td><td>many admissions &larr; one hospital (1&hellip;N)</td></tr>
+<tr><td>dim_department</td><td>department_id</td><td>many &larr; one (feedback joined only after names are standardised)</td></tr>
+<tr><td>dim_patient (one row per master_id)</td><td>master_id</td><td>many admissions &larr; one patient</td></tr>
+<tr><td>dim_date</td><td>date_key</td><td>admission_date and discharge_date (nulls stay null)</td></tr>
+</table>
+<p style="margin:6px 0">All relationships single-direction, fact &rarr; dimension.</p>
+<p><b>30-day readmission rate</b> = (patients with a new admission within 30 days of a discharge) &divide; (patients discharged in the window), on a <i>discharged-patient</i> basis. Admissions whose discharge_date is null stay in <code>fact_admissions</code> but are counted as open stays, not as discharges &mdash; they are excluded from the denominator, not silently dated.</p>
+</div></details>
+
+<!-- ===== CASE 2 ===== -->
+<h3 id="2-penna-valley-dairy-cooperative"><span class="tag">CASE 2 &middot; 15 MARKS</span> Penna Valley Dairy Cooperative</h3>
+<p>Penna Valley Dairy Cooperative buys milk from farmers at 640 village collection centres and sends it by tanker to 8 chilling plants. The Managing Director has asked: “Why are more milk loads being rejected at our chilling plants, and which collection centres and tanker routes should we act on first?” The analytics team combined four sources in Power BI:</p>
+<ul>
+<li><b>Milk collection machines</b> (CSV; quantity in litres; some faulty analysers record a fat content of 0% for entire shifts).</li>
+<li><b>Plant ERP system</b> (SQL Server; quantity in kilograms; arrival times in IST; receipt numbers repeated for about 4% of loads that were weighed again).</li>
+<li><b>Tanker GPS logs</b> (JSON; departure times in UTC).</li>
+<li><b>Collection centre master list</b> (Excel; centre names typed as “Kovvur”, “Kovvuru” and “KVR”; centre code missing for about 11% of rows).</li>
+</ul>
+<p><b>First report &mdash; why the director stopped using it.</b> The first report showed the plants receiving more milk than the centres had collected; average fat content appeared to have dropped sharply, and every tanker trip seemed to take five and a half hours longer than it should; many rejected loads could not be traced to a collection centre. The developer admits nobody had written down the business question before the data was loaded.</p>
+<ol>
+<li><b>Q1. Use Power Query&rsquo;s <i>Column quality</i> and <i>Column profile</i> to audit the four sources: for each source, name the problem column and the data-quality dimension violated, and note that a fat reading of 0 is a valid number, so Column quality will not flag it as an error.</li><li><b>Q2. Clean the column with <i>Conditional Column</i> (0 &rarr; null, else &rarr; fat_pct), add a <code>quantity_kg</code> column (quantity_litres &times; 1.03), and add a <code>departure_ist</code> column (departure_utc + 5 hours 30 minutes). State how each column corrects the first report.</li><li><b>Q3. Demonstrate <i>Remove Duplicates</i> on receipt_no, then a Left Outer merge of the plant receipts with the centre master on the cleaned centre_name. Sketch a star schema around <code>fact_receipts</code> with at least three dimension tables, their keys and relationship direction, and give the formula for the rejection rate by centre. Loads with no matching centre must still appear, as “Unknown centre”.</li>
+</ol>
+<details class="qc"><summary>Model answers &mdash; expected responses</summary>
+<div class="ans"><div class="lbl">MODEL ANSWERS</div>
+<p><b>Q1 &mdash; column audit:</b></p>
+<table class="tbl">
+<tr><th>Source</th><th>Problem column</th><th>Dimension violated</th><th>How the audit catches it</th></tr>
+<tr><td>Machines (CSV)</td><td>fat_pct</td><td>Validity &mdash; the value is syntactically clean, the <i>reading</i> is not</td>
+<td><i>Column quality</i> will <b>not</b> flag it: 0 is a perfectly valid number with no blanks or type errors. Only the <i>business rule</i> &mdash; a whole shift of zeros from one analyser &mdash; exposes it; that is why the fix is a conditional column, not a quality filter.</td></tr>
+<tr><td>Plant ERP (SQL Server)</td><td>receipt_no</td><td>Uniqueness</td>
+<td><i>Column profile</i> &mdash; Distinct vs Total: ~4% of loads were weighed twice, so receipts sum higher than anything the centres collected: plants “receive more milk” than the 640 centres delivered.</td></tr>
+<tr><td>Tanker GPS (JSON)</td><td>departure_utc vs plant arrival_ist</td><td>Consistency &mdash; unit/timezone</td>
+<td><i>Column distribution</i> &mdash; every trip duration is inflated by exactly the 5 h 30 min UTC&rarr;IST offset, so “every trip takes 5.5 hours longer” than it did.</td></tr>
+<tr><td>Centre master (Excel)</td><td>centre_name / centre_code</td><td>Completeness + consistency of naming</td>
+<td><i>Column quality</i> &mdash; ~11% of centre codes are missing; Kovvur / Kovvuru / KVR are three spellings of one centre, so rejected loads keyed on the name cannot trace to a centre.</td></tr>
+</table>
+<p><b>Q2 &mdash; the three corrected columns:</b></p>
+<table class="tbl"><tr><th>Column</th><th>Rule</th><th>What it fixes in report 1</th></tr>
+<tr><td><code>fat_pct</code> cleaned</td><td>if fat_pct = 0 then null, else fat_pct</td>
+<td>Faulty-analyser zeros stop dragging the average down; averages are computed only on genuine readings.</td></tr>
+<tr><td><code>quantity_kg</code></td><td>quantity_litres &times; 1.03 (litres&rarr;kg at milk density)</td>
+<td>Centre and plant totals are finally in the same unit, so received milk stops exceeding collected milk.</td></tr>
+<tr><td><code>departure_ist</code></td><td>departure_utc + 5:30 (or convert both to UTC)</td>
+<td>Trip durations return to their true length; the phantom 5.5-hour extra vanishes.</td></tr>
+</table>
+<p><b>Q3 &mdash; dedupe, merge, star and formula:</b></p>
+<ul>
+<li><b>Dedupe:</b> <i>Remove Duplicates</i> on receipt_no keeps one row per load (the re-weighed 4% collapse).</li>
+<li><b>Merge:</b> Left Outer from cleaned <code>receipts</code> to the centre master on the standardised <code>centre_name</code> (Kovvur / Kovvuru / KVR &rarr; one code). Left side keeps every receipt; unmatched loads get a null code and are labelled “Unknown centre” &mdash; they still appear in reports, never dropped.</li>
+<li><b>Star around <code>fact_receipts</code> (one row per receipt after dedupe):</b></li>
+</ul>
+<table class="tbl"><tr><th>Table</th><th>Key</th><th>Direction</th></tr>
+<tr><td><b>fact_receipts</b> (receipt_no, quantity_kg, fat_pct clean, departed, arrived, rejected)</td><td>receipt_no</td><td>points at every dimension</td></tr>
+<tr><td>dim_centre (standardised name + code; includes the “Unknown centre” row)</td><td>centre_code</td><td>many receipts &larr; one centre</td></tr>
+<tr><td>dim_plant</td><td>plant_id</td><td>many &larr; one</td></tr>
+<tr><td>dim_tanker</td><td>tanker_id</td><td>many &larr; one</td></tr>
+<tr><td>dim_date</td><td>date_key</td><td>arrival and departure</td></tr>
+</table>
+<p style="margin:6px 0"><b>Rejection rate by centre</b> = rejected receipts for the centre &divide; all receipts for the centre (the “Unknown centre” group is kept, not excluded).</p>
+</div></details>
+
+<h2 class="sec" id="practice"><span class="no">11</span> Practice papers &mdash; Week 1 (S1&ndash;S18) and Week 2 (S19&ndash;S71)</h2>
 <p>Attempt each question without looking; fold the answer open only after you have written yours.
 2-mark = one sentence or one line plus an example. 5-mark = a named structure applied step by step to the case.</p>
 
@@ -854,115 +961,6 @@ calendar, no drifting drill-downs (S54).</p></div></details>
 <b>DirectQuery</b> the large hourly table for supervisors, shared dimensions in <b>dual mode</b> so slicers stay fast
 across both. Freshness is bought only where the decision needs it &mdash; state the trade-off in the model document.</p></div></details>
 </div>
-
-<h2 class="sec" id="cases"><span class="no">11</span> Sample case studies &mdash; the question-paper pattern</h2>
-<p class="sub" style="margin-top:0">Two applied 15-mark cases in the exam pattern: one scenario, three questions across COI-1/2/3, and a model answer you can predict before opening. Both are Power BI cases &mdash; the tool is the context, the data-quality and modelling reasoning is what is tested.</p>
-<!-- ===== CASE 1 ===== -->
-<h3 id="1-nandivaram-hospitals"><span class="tag">CASE 1 &middot; 15 MARKS</span> Nandivaram Hospitals</h3>
-<p>Nandivaram Hospitals runs 12 multi-speciality hospitals. The Medical Director has asked: “Why are more patients being readmitted within 30 days of discharge, and which hospitals and departments should we act on first?” The analytics team combined four sources in Power BI:</p>
-<ul>
-<li><b>Hospital information system</b> (SQL Server; about 5% of patients hold two patient IDs because they were registered again when their phone number changed).</li>
-<li><b>Laboratory system</b> (JSON; blood glucose recorded in mg/dL by some laboratories and in mmol/L by others).</li>
-<li><b>Billing and discharge extract</b> (CSV; discharge date missing for about 7% of admissions).</li>
-<li><b>Patient feedback register</b> (Excel; department names typed as “Cardiology”, “Cardio” and “CARD”).</li>
-</ul>
-<p><b>First report &mdash; why the director stopped using it.</b> The first report showed readmission rates falling at hospitals where doctors were seeing more returning patients; average glucose at three hospitals was implausibly low; some stays appeared to last over 300 days because missing discharge dates had been replaced with the report date; and feedback scores could not be matched to departments. The developer admits the data was loaded before anyone had defined the business question.</p>
-<ol>
-<li><b>Q1. &mdash; The first report showed readmission rates falling at hospitals where doctors were seeing more returning patients; average glucose at three hospitals was implausibly low; some stays appeared to last over 300 days because missing discharge dates had been replaced with the report date; and feedback scores could not be matched to departments. The developer admits the data was loaded before anyone had defined the business question.</b></li><li><b>Q2. &mdash; Q1 &amp;middot; 3 marks &amp;middot; COI-1 &amp;mdash; Use Power Query&amp;rsquo;s &lt;i&gt;Column quality&lt;/i&gt; and &lt;i&gt;Column distribution&lt;/i&gt; to audit the four sources: for each source, name the problem column and the data-quality dimension violated, and note that a patient registered twice has two different IDs, so &lt;i&gt;Remove Duplicates&lt;/i&gt; on patient_id will not find them.</b></li><li><b>Q3. &mdash; Q2 &amp;middot; 5 marks &amp;middot; COI-2 &amp;mdash; Add a &lt;code&gt;glucose_mgdl&lt;/code&gt; column with &lt;i&gt;Conditional Column&lt;/i&gt; (unit is “mmol/L” &amp;rarr; glucose &amp;times; 18, else &amp;rarr; glucose), and a &lt;code&gt;stay_days&lt;/code&gt; column (discharge_date &amp;minus; admission_date) that stays null when the discharge date is missing. State how each column corrects the first report.</b></li><li><b>Q4. &mdash; Q3 &amp;middot; 7 marks &amp;middot; COI-3 &amp;mdash; Demonstrate a Left Outer merge of the admissions with a patient_map table on patient_id, so that each patient has one master_id. Sketch a star schema around &lt;code&gt;fact_admissions&lt;/code&gt; with at least three dimension tables, their keys and relationship direction, and give the formula for the 30-day readmission rate. Admissions with no discharge date must still appear.</b></li>
-</ol>
-<details class="qc"><summary>Model answers &mdash; expected responses</summary>
-<div class="ans"><div class="lbl">MODEL ANSWERS</div>
-<p><b>Q1 &mdash; column audit:</b></p>
-<table class="tbl">
-<tr><th>Source</th><th>Problem column</th><th>Dimension violated</th><th>How the audit catches it</th></tr>
-<tr><td>HIS (SQL Server)</td><td>patient_id</td><td>Uniqueness / entity integrity</td>
-<td><i>Column quality</i> &mdash; Duplicate check shows ~5% of IDs repeat; but the repeats are the same <i>person</i> holding <i>two</i> IDs, so <i>Remove Duplicates</i> on patient_id finds nothing. Confirm with a <i>Group By</i> on (name + phone + admission) &mdash; those keys collide across the two IDs.</td></tr>
-<tr><td>Lab system (JSON)</td><td>glucose with unit</td><td>Validity &mdash; unit consistency</td>
-<td><i>Column distribution</i> shows one value spread per hospital; the three hospitals with implausibly low averages are the mmol/L labs (mg/dL &divide; 18), mixed in as raw numbers.</td></tr>
-<tr><td>Billing/discharge (CSV)</td><td>discharge_date</td><td>Completeness</td>
-<td><i>Column quality</i> &mdash; Missing check &asymp; 7%. Blank cells were filled with the report date, producing the fake &gt;300-day stays.</td></tr>
-<tr><td>Feedback register (Excel)</td><td>department_name</td><td>Consistency (naming)</td>
-<td><i>Column distribution</i> &mdash; one department appears as several distinct values (Cardiology / Cardio / CARD), so feedback cannot join to the department table.</td></tr>
-</table>
-<p><b>Q2 &mdash; the two corrected columns:</b></p>
-<table class="tbl"><tr><th>Column</th><th>Rule</th><th>What it fixes in report 1</th></tr>
-<tr><td><code>glucose_mgdl</code></td><td>if unit = &ldquo;mmol/L&rdquo; then glucose &times; 18, else glucose</td>
-<td>One unit across all hospitals &mdash; the three implausibly-low averages disappear.</td></tr>
-<tr><td><code>stay_days</code></td><td>if discharge_date is null then null, else discharge_date &minus; admission_date</td>
-<td>The &gt;300-day stays vanish: a blank discharge stays null instead of silently becoming the report date, so it is excluded from stay-length averages.</td></tr>
-</table>
-<p><b>Q3 &mdash; the merge, the star and the formula:</b></p>
-<ul>
-<li><b>Merge:</b> <code>patient_map(patient_id &rarr; master_id)</code> &mdash; one master per person, each master_id listing every patient_id that belongs to it (the 5% hold two). Left Outer from <code>fact_admissions</code> to <code>patient_map</code> on patient_id: every admission keeps its row; a null master_id flags a record whose ID is unknown to the map &mdash; never dropped.</li>
-<li><b>Star around <code>fact_admissions</code> (one row per admission):</b></li>
-</ul>
-<table class="tbl"><tr><th>Table</th><th>Key</th><th>Direction</th></tr>
-<tr><td><b>fact_admissions</b> (one row per admission: patient_id &rarr; master_id, glucose_mgdl, stay_days, readmission_30d)</td><td>admission_id</td><td>points at every dimension</td></tr>
-<tr><td>dim_hospital</td><td>hospital_id</td><td>many admissions &larr; one hospital (1&hellip;N)</td></tr>
-<tr><td>dim_department</td><td>department_id</td><td>many &larr; one (feedback joined only after names are standardised)</td></tr>
-<tr><td>dim_patient (one row per master_id)</td><td>master_id</td><td>many admissions &larr; one patient</td></tr>
-<tr><td>dim_date</td><td>date_key</td><td>admission_date and discharge_date (nulls stay null)</td></tr>
-</table>
-<p style="margin:6px 0">All relationships single-direction, fact &rarr; dimension.</p>
-<p><b>30-day readmission rate</b> = (patients with a new admission within 30 days of a discharge) &divide; (patients discharged in the window), on a <i>discharged-patient</i> basis. Admissions whose discharge_date is null stay in <code>fact_admissions</code> but are counted as open stays, not as discharges &mdash; they are excluded from the denominator, not silently dated.</p>
-</div></details>
-<!-- ===== CASE 2 ===== -->
-<h3 id="2-penna-valley-dairy-cooperative"><span class="tag">CASE 2 &middot; 15 MARKS</span> Penna Valley Dairy Cooperative</h3>
-<p>Penna Valley Dairy Cooperative buys milk from farmers at 640 village collection centres and sends it by tanker to 8 chilling plants. The Managing Director has asked: “Why are more milk loads being rejected at our chilling plants, and which collection centres and tanker routes should we act on first?” The analytics team combined four sources in Power BI:</p>
-<ul>
-<li><b>Milk collection machines</b> (CSV; quantity in litres; some faulty analysers record a fat content of 0% for entire shifts).</li>
-<li><b>Plant ERP system</b> (SQL Server; quantity in kilograms; arrival times in IST; receipt numbers repeated for about 4% of loads that were weighed again).</li>
-<li><b>Tanker GPS logs</b> (JSON; departure times in UTC).</li>
-<li><b>Collection centre master list</b> (Excel; centre names typed as “Kovvur”, “Kovvuru” and “KVR”; centre code missing for about 11% of rows).</li>
-</ul>
-<p><b>First report &mdash; why the director stopped using it.</b> The first report showed the plants receiving more milk than the centres had collected; average fat content appeared to have dropped sharply, and every tanker trip seemed to take five and a half hours longer than it should; many rejected loads could not be traced to a collection centre. The developer admits nobody had written down the business question before the data was loaded.</p>
-<ol>
-<li><b>Q1. &mdash; The first report showed the plants receiving more milk than the centres had collected; average fat content appeared to have dropped sharply, and every tanker trip seemed to take five and a half hours longer than it should; many rejected loads could not be traced to a collection centre. The developer admits nobody had written down the business question before the data was loaded.</b></li><li><b>Q2. &mdash; Q1 &amp;middot; 3 marks &amp;middot; COI-1 &amp;mdash; Use Power Query&amp;rsquo;s &lt;i&gt;Column quality&lt;/i&gt; and &lt;i&gt;Column profile&lt;/i&gt; to audit the four sources: for each source, name the problem column and the data-quality dimension violated, and note that a fat reading of 0 is a valid number, so Column quality will not flag it as an error.</b></li><li><b>Q3. &mdash; Q2 &amp;middot; 5 marks &amp;middot; COI-2 &amp;mdash; Clean the &lt;code&gt;fat_pct&lt;/code&gt; column with &lt;i&gt;Conditional Column&lt;/i&gt; (0 &amp;rarr; null, else &amp;rarr; fat_pct), add a &lt;code&gt;quantity_kg&lt;/code&gt; column (quantity_litres &amp;times; 1.03), and add a &lt;code&gt;departure_ist&lt;/code&gt; column (departure_utc + 5 hours 30 minutes). State how each column corrects the first report.</b></li><li><b>Q4. &mdash; Q3 &amp;middot; 7 marks &amp;middot; COI-3 &amp;mdash; Demonstrate &lt;i&gt;Remove Duplicates&lt;/i&gt; on receipt_no, then a Left Outer merge of the plant receipts with the centre master on the cleaned centre_name. Sketch a star schema around &lt;code&gt;fact_receipts&lt;/code&gt; with at least three dimension tables, their keys and relationship direction, and give the formula for the rejection rate by centre. Loads with no matching centre must still appear, as “Unknown centre”.</b></li>
-</ol>
-<details class="qc"><summary>Model answers &mdash; expected responses</summary>
-<div class="ans"><div class="lbl">MODEL ANSWERS</div>
-<p><b>Q1 &mdash; column audit:</b></p>
-<table class="tbl">
-<tr><th>Source</th><th>Problem column</th><th>Dimension violated</th><th>How the audit catches it</th></tr>
-<tr><td>Machines (CSV)</td><td>fat_pct</td><td>Validity &mdash; the value is syntactically clean, the <i>reading</i> is not</td>
-<td><i>Column quality</i> will <b>not</b> flag it: 0 is a perfectly valid number with no blanks or type errors. Only the <i>business rule</i> &mdash; a whole shift of zeros from one analyser &mdash; exposes it; that is why the fix is a conditional column, not a quality filter.</td></tr>
-<tr><td>Plant ERP (SQL Server)</td><td>receipt_no</td><td>Uniqueness</td>
-<td><i>Column profile</i> &mdash; Distinct vs Total: ~4% of loads were weighed twice, so receipts sum higher than anything the centres collected: plants “receive more milk” than the 640 centres delivered.</td></tr>
-<tr><td>Tanker GPS (JSON)</td><td>departure_utc vs plant arrival_ist</td><td>Consistency &mdash; unit/timezone</td>
-<td><i>Column distribution</i> &mdash; every trip duration is inflated by exactly the 5 h 30 min UTC&rarr;IST offset, so “every trip takes 5.5 hours longer” than it did.</td></tr>
-<tr><td>Centre master (Excel)</td><td>centre_name / centre_code</td><td>Completeness + consistency of naming</td>
-<td><i>Column quality</i> &mdash; ~11% of centre codes are missing; Kovvur / Kovvuru / KVR are three spellings of one centre, so rejected loads keyed on the name cannot trace to a centre.</td></tr>
-</table>
-<p><b>Q2 &mdash; the three corrected columns:</b></p>
-<table class="tbl"><tr><th>Column</th><th>Rule</th><th>What it fixes in report 1</th></tr>
-<tr><td><code>fat_pct</code> cleaned</td><td>if fat_pct = 0 then null, else fat_pct</td>
-<td>Faulty-analyser zeros stop dragging the average down; averages are computed only on genuine readings.</td></tr>
-<tr><td><code>quantity_kg</code></td><td>quantity_litres &times; 1.03 (litres&rarr;kg at milk density)</td>
-<td>Centre and plant totals are finally in the same unit, so received milk stops exceeding collected milk.</td></tr>
-<tr><td><code>departure_ist</code></td><td>departure_utc + 5:30 (or convert both to UTC)</td>
-<td>Trip durations return to their true length; the phantom 5.5-hour extra vanishes.</td></tr>
-</table>
-<p><b>Q3 &mdash; dedupe, merge, star and formula:</b></p>
-<ul>
-<li><b>Dedupe:</b> <i>Remove Duplicates</i> on receipt_no keeps one row per load (the re-weighed 4% collapse).</li>
-<li><b>Merge:</b> Left Outer from cleaned <code>receipts</code> to the centre master on the standardised <code>centre_name</code> (Kovvur / Kovvuru / KVR &rarr; one code). Left side keeps every receipt; unmatched loads get a null code and are labelled “Unknown centre” &mdash; they still appear in reports, never dropped.</li>
-<li><b>Star around <code>fact_receipts</code> (one row per receipt after dedupe):</b></li>
-</ul>
-<table class="tbl"><tr><th>Table</th><th>Key</th><th>Direction</th></tr>
-<tr><td><b>fact_receipts</b> (receipt_no, quantity_kg, fat_pct clean, departed, arrived, rejected)</td><td>receipt_no</td><td>points at every dimension</td></tr>
-<tr><td>dim_centre (standardised name + code; includes the “Unknown centre” row)</td><td>centre_code</td><td>many receipts &larr; one centre</td></tr>
-<tr><td>dim_plant</td><td>plant_id</td><td>many &larr; one</td></tr>
-<tr><td>dim_tanker</td><td>tanker_id</td><td>many &larr; one</td></tr>
-<tr><td>dim_date</td><td>date_key</td><td>arrival and departure</td></tr>
-</table>
-<p style="margin:6px 0"><b>Rejection rate by centre</b> = rejected receipts for the centre &divide; all receipts for the centre (the “Unknown centre” group is kept, not excluded).</p>
-</div></details>
-
-<footer>
-CO1 of Business Intelligence &amp; Data Visualization (26MB5210E), KL Business School &middot; notes compiled from the CO1 deck (71 slides: Week 1 &ldquo;From Data to Decisions&rdquo; S1&ndash;S18 + Week 2 &ldquo;Data Quality, Preparation and Modelling&rdquo; S19&ndash;S71), the Practice tutorials and the course syllabus.
-Every example on this page is the course&rsquo;s own &mdash; S3 DIKW, S5 analytics story, S15&ndash;S18 the bakery, S24 the eight-row export, S41&ndash;S52 the star and its traps, S54&ndash;S57 the calendar.<br>
-<b>Faculty Instructors:</b> Hema Divya Kantamaneni &middot; Venkateswara Kumar K S &middot; Uday Kalyanam &nbsp;&middot;&nbsp; <b>Course Coordinator:</b> Hema Divya Kantamaneni &middot; Dept of MBA (KLVZA)
-</footer>
 
 </div>
 </div>
